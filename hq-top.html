@@ -171,10 +171,10 @@
             display: flex; flex-direction: column;
         }
         .roses-panel .section-title { margin-bottom: 0.2rem; }
-        .roses-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.4rem; }
-        .roses-stats .stat-card { margin: 0; padding: 0.3rem 0.2rem; }
-        .roses-stats .stat-label { font-size: 0.6rem; }
-        .roses-stats .stat-value { font-size: 0.95rem; }
+        .roses-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
+        .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
+        .roses-stats .stat-label { font-size: 0.75rem; }
+        .roses-stats .stat-value { font-size: 1.35rem; }
         .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
@@ -212,10 +212,10 @@
                         <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
                     </div>
                     <div class="roses-stats">
-                        <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
+                        <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg / month</div><div class="stat-value" id="roses-avg">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Best month</div><div class="stat-value" id="roses-best">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg hours / month</div><div class="stat-value" id="roses-best">–</div></div>
                         <div class="stat-card" id="hours-month-card"><div class="stat-label">Hours this month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
@@ -569,6 +569,7 @@
             const R = ROSES_DATA, H = HOURS_DATA;
             const names = ['Total', 'This month', 'Avg / month', 'Avg hours / month', 'Hours this month'];
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
+            document.getElementById('roses-total-card').style.display = 'none';
             document.getElementById('hours-month-card').style.display = '';
             document.getElementById('roses-total').textContent = money(R.total);
             document.getElementById('roses-month').textContent = money(R.thisMonth);
@@ -588,6 +589,7 @@
             const W = WEIGHT_DATA;
             const names = ['Current', 'Goal', 'To go', 'Change'];
             document.getElementById('hours-month-card').style.display = 'none';
+            document.getElementById('roses-total-card').style.display = '';
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             const cur = W.weights[W.weights.length - 1], start = W.weights[0], diff = cur - start;
             document.getElementById('roses-total').textContent = cur + ' lb';
