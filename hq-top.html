@@ -219,9 +219,9 @@
                     <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Avg / month</div><div class="stat-value" id="roses-avg">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg $ / month</div><div class="stat-value" id="roses-avg">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg hours / month</div><div class="stat-value" id="roses-best">–</div></div>
-                        <div class="stat-card" id="hours-month-card"><div class="stat-label">Hours this month</div><div class="stat-value" id="hours-month">–</div></div>
+                        <div class="stat-card" id="hours-month-card"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
@@ -572,7 +572,7 @@
 
         function setRosesStats(view) {
             const R = ROSES_DATA, H = HOURS_DATA;
-            const names = ['Total', 'This month', 'Avg / month', 'Avg hours / month', 'Hours this month'];
+            const names = ['Total', 'This month', 'Avg $ / month', 'Avg hours / month', 'This month'];
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             document.getElementById('roses-total-card').style.display = 'none';
             document.querySelector('.roses-stats').classList.add('roses-mode');

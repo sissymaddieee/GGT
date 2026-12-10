@@ -155,6 +155,18 @@
         .cf-slider { width: 100%; accent-color: var(--hot-pink); margin-top: 0.3rem; }
         .cf-info { text-align: center; margin-top: 0.3rem; font-weight: 700; color: var(--hot-pink); font-size: 0.9rem; }
         .cf-empty { text-align: center; color: var(--hot-pink); padding: 4rem 0; }
+        /* Compact mode: short, wide embed (dashboard bottom row) — images fill the box */
+        body.compact .container, body.compact .section { height: 100%; box-sizing: border-box; }
+        body.compact .section { display: flex; flex-direction: column; margin: 0; padding: 0.3rem 0.5rem; }
+        body.compact .closet-head { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        html.compact, html.compact body { height: 100%; margin: 0; padding: 0; min-height: 0; overflow: hidden; }
+        body.compact .section-title { display: none; }
+        body.compact .folders { margin: 0; gap: 0.25rem; }
+        body.compact .folder { padding: 0.15rem 0.45rem; font-size: 0.7rem; }
+        body.compact .coverflow { flex: 1; height: auto; min-height: 0; }
+        body.compact .cf-slider { display: none; }
+        body.compact .cf-info { margin-top: 0.1rem; font-size: 0.75rem; }
+        body.compact .cf-item { -webkit-box-reflect: unset; }
     </style>
 </head>
 <body>
@@ -162,8 +174,10 @@
 
         <!-- CLOSET -->
         <div class="section">
-            <div class="section-title">👗 Closet</div>
-            <div class="folders" id="folders"></div>
+            <div class="closet-head">
+                <div class="section-title">👗 Closet</div>
+                <div class="folders" id="folders"></div>
+            </div>
             <div class="coverflow" id="closetFlow" tabindex="0">
                 <button class="cf-arrow left" id="cPrev" aria-label="Previous">‹</button>
                 <button class="cf-arrow right" id="cNext" aria-label="Next">›</button>
@@ -264,15 +278,34 @@
             layoutCloset();
         }
 
+        // Size the cover-flow to its box: big squares in compact mode, 220px otherwise
+        function cfSize() {
+            const flow = document.getElementById('closetFlow');
+            const compact = window.innerHeight < 380 && window.innerWidth > window.innerHeight * 1.4;
+            document.body.classList.toggle('compact', compact);
+            document.documentElement.classList.toggle('compact', compact);
+            if (!compact) return { size: 220, top: 24 };
+            const h = flow.clientHeight;
+            const size = Math.max(80, Math.min(h - 8, flow.clientWidth * 0.6));
+            return { size, top: Math.max(0, (h - size) / 2) };
+        }
+
         function layoutCloset() {
             const items = document.querySelectorAll('#closetFlow .cf-item');
+            const { size, top } = cfSize();
+            const k = size / 220;
+            const arrowTop = top + size / 2 - 17;
+            document.querySelectorAll('.cf-arrow').forEach(a => a.style.top = arrowTop + 'px');
             items.forEach((item, i) => {
                 const off = i - cIndex;
                 const abs = Math.abs(off);
                 item.classList.toggle('center', off === 0);
                 item.style.opacity = abs > 6 ? 0 : 1;
                 item.style.pointerEvents = abs > 6 ? 'none' : 'auto';
-                const x = off === 0 ? 0 : Math.sign(off) * (130 + (abs - 1) * 50);
+                item.style.width = item.style.height = size + 'px';
+                item.style.marginLeft = (-size / 2) + 'px';
+                item.style.top = top + 'px';
+                const x = off === 0 ? 0 : Math.sign(off) * (130 + (abs - 1) * 50) * k;
                 const rot = off === 0 ? 0 : -Math.sign(off) * 55;
                 const z = off === 0 ? 60 : -40 - abs * 10;
                 item.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${rot}deg)`;
@@ -315,6 +348,8 @@
 
         window.addEventListener('load', async () => {
             setupControls();
+            cfSize();
+            window.addEventListener('resize', () => { cfSize(); layoutCloset(); });
             renderFolders();
             await loadFolder(currentFolder);
             renderFolders();
