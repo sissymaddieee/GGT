@@ -567,18 +567,19 @@
 
         function setRosesStats(view) {
             const R = ROSES_DATA, H = HOURS_DATA;
-            const names = ['Total', 'This month', 'Avg / month', 'Total hours', 'Hours this month'];
+            const names = ['Total', 'This month', 'Avg / month', 'Avg hours / month', 'Hours this month'];
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             document.getElementById('hours-month-card').style.display = '';
             document.getElementById('roses-total').textContent = money(R.total);
             document.getElementById('roses-month').textContent = money(R.thisMonth);
             document.getElementById('roses-avg').textContent = money(R.avg);
-            let total = 0, cur = null;
+            let total = 0, cur = null, active = 0;
             if (H && H.size) {
                 total = [...H.values()].reduce((a, v) => a + v.hours, 0);
+                active = [...H.values()].filter(v => v.hours > 0).length;
                 const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
             }
-            document.getElementById('roses-best').textContent = H && H.size ? hrs(total) : '–';
+            document.getElementById('roses-best').textContent = H && H.size ? hrs(active ? total / active : 0) : '–';
             document.getElementById('hours-month').textContent = H && H.size ? hrs(cur ? cur.hours : 0) : '–';
         }
 
