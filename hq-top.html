@@ -656,6 +656,7 @@
             const toggle = document.querySelector('.roses-toggle');
             if (toggle) toggle.style.display = WEIGHT_DATA ? '' : 'none';
             setRosesStats(view);
+            view = 'roses';   // chart shows roses only; hours live in the stat boxes
 
             // Month axis: roses months, plus hours months when hours are shown (both sorted by date)
             let labels = R.labels.slice(), keys = R.sorts.slice();
