@@ -179,7 +179,7 @@
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
         .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
-        .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
+        .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
         .roses-budget-label { font-size: 0.75rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
         .roses-budget-track { flex: 1; height: 14px; background: #f0f0f0; border-radius: 7px; overflow: hidden; }
         /* charts sit inside a fixed-size box so they can never push the layout bigger (fixes huge charts after switching layouts) */
@@ -199,13 +199,16 @@
             · Days owned <span id="stat-days"></span>
         </div>
 
-        <!-- ROW 1: CLOSET | BLACKMAIL | LIBRARY -->
+        <!-- ROW 1: STATS+CLOSET | BLACKMAIL | LIBRARY -->
         <div class="top-row">
             <div class="col-stack">
-                <div class="panel closet" data-section="closet"><iframe id="closetFrame" scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-wardrobe.html"></iframe></div>
                 <div class="section roses-panel" data-section="roses">
                     <div class="section-title roses-head">📊 Whore Stats
-                        <span class="roses-toggle" style="display:none"><button data-view="roses" onclick="renderRoses('roses')">🌹</button><button data-view="hours" onclick="renderRoses('hours')">⏳</button><button data-view="both" onclick="renderRoses('both')">Both</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
+                        <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
+                    </div>
+                    <div class="roses-budget">
+                        <span class="roses-budget-label">💰 Budget <span id="personal-spend">$0</span> / $1000</span>
+                        <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
                     </div>
                     <div class="roses-stats">
                         <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
@@ -214,11 +217,8 @@
                         <div class="stat-card"><div class="stat-label">Best month</div><div class="stat-value" id="roses-best">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
-                    <div class="roses-budget">
-                        <span class="roses-budget-label">💰 Budget <span id="personal-spend">$0</span> / $1000</span>
-                        <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
-                    </div>
                 </div>
+                <div class="panel closet" data-section="closet"><iframe id="closetFrame" scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-wardrobe.html"></iframe></div>
             </div>
             <div class="col-stack">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
@@ -600,6 +600,7 @@
         }
 
         function renderRoses(view) {
+            if (view !== 'weight') view = 'both';   // only two views: roses (both graphic) and weight
             const R = ROSES_DATA, H = HOURS_DATA;
             const weightBtn = document.querySelector('.roses-toggle button[data-view="weight"]');
             if (weightBtn) weightBtn.style.display = WEIGHT_DATA ? '' : 'none';
@@ -609,7 +610,7 @@
             if (wc) wc.style.visibility = view === 'weight' ? 'visible' : 'hidden';
             if (view === 'weight') {
                 try { localStorage.setItem('rosesView', view); } catch (e) {}
-                document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+                document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', (b.dataset.view === 'weight') === (view === 'weight')));
                 const toggle = document.querySelector('.roses-toggle');
                 if (toggle) toggle.style.display = '';
                 setWeightStats();
@@ -618,10 +619,9 @@
             if (!R) return;
             if (!H || !H.size) view = 'roses';   // no hours data: fall back to the original chart
             try { localStorage.setItem('rosesView', view); } catch (e) {}
-            document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+            document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', (b.dataset.view === 'weight') === (view === 'weight')));
             const toggle = document.querySelector('.roses-toggle');
-            if (toggle) toggle.style.display = (H && H.size) || WEIGHT_DATA ? '' : 'none';
-            document.querySelectorAll('.roses-toggle button').forEach(b => { if (b.dataset.view !== 'roses' && b.dataset.view !== 'weight') b.style.display = (H && H.size) ? '' : 'none'; });
+            if (toggle) toggle.style.display = WEIGHT_DATA ? '' : 'none';
             setRosesStats(view);
 
             // Month axis: roses months, plus hours months when hours are shown (both sorted by date)
