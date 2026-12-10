@@ -178,7 +178,7 @@
         /* roses 2x2 order: averages on top, this-month stats below (weight view keeps DOM order) */
         .roses-stats.roses-mode > .stat-card:nth-child(3) { order: 1; }
         .roses-stats.roses-mode > .stat-card:nth-child(4) { order: 2; }
-        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; }
+        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; grid-column: 1 / -1; }
         .roses-stats.roses-mode > #hours-month-card { order: 4; }
         .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
@@ -221,7 +221,7 @@
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg $ / month</div><div class="stat-value" id="roses-avg">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg hours / month</div><div class="stat-value" id="roses-best">–</div></div>
-                        <div class="stat-card" id="hours-month-card"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
+                        <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
@@ -576,7 +576,7 @@
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             document.getElementById('roses-total-card').style.display = 'none';
             document.querySelector('.roses-stats').classList.add('roses-mode');
-            document.getElementById('hours-month-card').style.display = '';
+            document.getElementById('hours-month-card').style.display = 'none';
             document.getElementById('roses-total').textContent = money(R.total);
             document.getElementById('roses-month').textContent = money(R.thisMonth);
             document.getElementById('roses-avg').textContent = money(R.avg);
@@ -587,7 +587,7 @@
                 const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
             }
             document.getElementById('roses-best').textContent = H && H.size ? hrs(active ? total / active : 0) : '–';
-            document.getElementById('hours-month').textContent = H && H.size ? hrs(cur ? cur.hours : 0) : '–';
+            document.getElementById('roses-month').textContent = money(R.thisMonth) + (H && H.size ? ' · ' + hrs(cur ? cur.hours : 0) : '');
         }
 
         let WEIGHT_DATA = null;
