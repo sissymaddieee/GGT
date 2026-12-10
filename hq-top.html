@@ -171,7 +171,7 @@
             display: flex; flex-direction: column;
         }
         .roses-panel .section-title { margin-bottom: 0.2rem; }
-        .roses-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
+        .roses-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.4rem; }
         .roses-stats .stat-card { margin: 0; padding: 0.3rem 0.2rem; }
         .roses-stats .stat-label { font-size: 0.6rem; }
         .roses-stats .stat-value { font-size: 0.95rem; }
@@ -216,6 +216,7 @@
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg / month</div><div class="stat-value" id="roses-avg">–</div></div>
                         <div class="stat-card"><div class="stat-label">Best month</div><div class="stat-value" id="roses-best">–</div></div>
+                        <div class="stat-card" id="hours-month-card"><div class="stat-label">Hours this month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
@@ -566,32 +567,26 @@
 
         function setRosesStats(view) {
             const R = ROSES_DATA, H = HOURS_DATA;
-            const labelEls = document.querySelectorAll('.roses-stats .stat-label');
-            const showHours = view === 'hours' && H && H.size;
-            const names = showHours ? ['Total hours', 'This month', 'Avg / month', 'Best month'] : ['Total', 'This month', 'Avg / month', 'Best month'];
-            labelEls.forEach((el, i) => { el.textContent = names[i]; });
-            if (showHours) {
-                const vals = [...H.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
-                const total = vals.reduce((a, v) => a + v.hours, 0);
-                const now = new Date(); const cur = H.get(now.getFullYear() * 12 + now.getMonth());
-                const active = vals.filter(v => v.hours > 0);
-                const best = vals.reduce((b, v) => (!b || v.hours > b.hours ? v : b), null);
-                document.getElementById('roses-total').textContent = hrs(total);
-                document.getElementById('roses-month').textContent = hrs(cur ? cur.hours : 0);
-                document.getElementById('roses-avg').textContent = hrs(active.length ? total / active.length : 0);
-                document.getElementById('roses-best').textContent = best ? best.label : '–';
-            } else {
-                document.getElementById('roses-total').textContent = money(R.total);
-                document.getElementById('roses-month').textContent = money(R.thisMonth);
-                document.getElementById('roses-avg').textContent = money(R.avg);
-                document.getElementById('roses-best').textContent = R.best;
+            const names = ['Total', 'This month', 'Avg / month', 'Total hours', 'Hours this month'];
+            document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
+            document.getElementById('hours-month-card').style.display = '';
+            document.getElementById('roses-total').textContent = money(R.total);
+            document.getElementById('roses-month').textContent = money(R.thisMonth);
+            document.getElementById('roses-avg').textContent = money(R.avg);
+            let total = 0, cur = null;
+            if (H && H.size) {
+                total = [...H.values()].reduce((a, v) => a + v.hours, 0);
+                const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
             }
+            document.getElementById('roses-best').textContent = H && H.size ? hrs(total) : '–';
+            document.getElementById('hours-month').textContent = H && H.size ? hrs(cur ? cur.hours : 0) : '–';
         }
 
         let WEIGHT_DATA = null;
         function setWeightStats() {
             const W = WEIGHT_DATA;
             const names = ['Current', 'Goal', 'To go', 'Change'];
+            document.getElementById('hours-month-card').style.display = 'none';
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             const cur = W.weights[W.weights.length - 1], start = W.weights[0], diff = cur - start;
             document.getElementById('roses-total').textContent = cur + ' lb';
