@@ -175,6 +175,9 @@
         .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
         .roses-stats .stat-label { font-size: 0.75rem; }
         .roses-stats .stat-value { font-size: 1.35rem; }
+        /* 2x2 order: this-month stats on top, averages below */
+        .roses-stats > .stat-card:nth-child(3), .roses-stats > .stat-card:nth-child(4) { order: 2; }
+        .roses-stats > #hours-month-card { order: 1; }
         .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
