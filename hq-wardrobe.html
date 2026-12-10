@@ -157,8 +157,8 @@
         .cf-empty { text-align: center; color: var(--hot-pink); padding: 4rem 0; }
         /* Compact mode: short, wide embed (dashboard bottom row) — images fill the box */
         body.compact .container, body.compact .section { height: 100%; box-sizing: border-box; }
-        body.compact .section { display: flex; flex-direction: column; margin: 0; padding: 0.3rem 0.5rem; }
-        body.compact .closet-head { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        body.compact .section { display: flex; flex-direction: column; margin: 0; padding: 0.4rem 0.6rem; }
+        body.compact .closet-head { margin-bottom: 0.3rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
         html.compact, html.compact body { height: 100%; margin: 0; padding: 0; min-height: 0; overflow: hidden; }
         body.compact .section-title { display: none; }
         body.compact .folders { margin: 0; gap: 0.25rem; }
@@ -286,7 +286,7 @@
             document.documentElement.classList.toggle('compact', compact);
             if (!compact) return { size: 220, top: 24 };
             const h = flow.clientHeight;
-            const size = Math.max(80, Math.min(h - 8, flow.clientWidth * 0.6));
+            const size = Math.max(80, Math.min(h - 32, flow.clientWidth * 0.55));   // leave a white margin around the pictures
             return { size, top: Math.max(0, (h - size) / 2) };
         }
 
