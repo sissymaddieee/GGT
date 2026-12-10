@@ -687,7 +687,7 @@
                     
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Completed <span id="doneCount"></span></button>
-                        <button type="button" data-mode="todo">📌 Incomplete <span id="todoCount"></span></button>
+                        <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                     </div>
                     <div class="clip-search-wrap" id="clipSearchWrap">
@@ -806,7 +806,7 @@
                 document.getElementById('clipSearch').addEventListener('input', filterAndRenderLibrary);
                 setupClipMenu();
                 document.querySelectorAll('#libToggle button').forEach(b => b.onclick = () => setLibMode(b.dataset.mode));
-                setLibMode('todo');   // default view: Incomplete
+                setLibMode('todo');   // default view: Unwatched
 
                 renderTagFilters([...categories].sort((a, b) => a.localeCompare(b)));
                 
@@ -1368,7 +1368,7 @@
                                 <a href="${c.link}" class="clip-link" target="_blank" rel="noopener">▶</a>
                             </div>
                         </div>`).join('')}
-                    </div>` : '<div class="cf-empty">This playlist is empty.<br><span style="font-size:0.8rem;color:#999;">Go to 💿 Completed or 📌 Incomplete and tap ＋ Playlist on a clip.</span></div>';
+                    </div>` : '<div class="cf-empty">This playlist is empty.<br><span style="font-size:0.8rem;color:#999;">Go to 💿 Completed or 📌 Unwatched and tap ＋ Playlist on a clip.</span></div>';
             }
 
             const note = `<div class="pl-note">📸 Playlists only save on the device you make them on. Goddess, if you create one, please screenshot it and send it to me so I have it too 💕</div>`;
