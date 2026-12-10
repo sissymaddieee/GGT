@@ -175,17 +175,19 @@
         .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
         .roses-stats .stat-label { font-size: 0.75rem; }
         .roses-stats .stat-value { font-size: 1.35rem; }
-        /* 2x2 order: this-month stats on top, averages below */
-        .roses-stats > .stat-card:nth-child(3), .roses-stats > .stat-card:nth-child(4) { order: 2; }
-        .roses-stats > #hours-month-card { order: 1; }
+        /* roses 2x2 order: averages on top, this-month stats below (weight view keeps DOM order) */
+        .roses-stats.roses-mode > .stat-card:nth-child(3) { order: 1; }
+        .roses-stats.roses-mode > .stat-card:nth-child(4) { order: 2; }
+        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; }
+        .roses-stats.roses-mode > #hours-month-card { order: 4; }
         .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
         .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
         .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
-        .roses-budget-label { font-size: 0.75rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
-        .roses-budget-track { flex: 1; height: 14px; background: #f0f0f0; border-radius: 7px; overflow: hidden; }
+        .roses-budget-label { font-size: 0.9rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
+        .roses-budget-track { flex: 1; height: 24px; background: #f0f0f0; border-radius: 12px; overflow: hidden; }
         /* charts sit inside a fixed-size box so they can never push the layout bigger (fixes huge charts after switching layouts) */
         .roses-chart-wrap > canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
         /* column 2: blackmail (fills) + budget (compact) */
@@ -214,7 +216,7 @@
                         <span class="roses-budget-label">💰 Budget <span id="personal-spend">$0</span> / $1000</span>
                         <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
                     </div>
-                    <div class="roses-stats">
+                    <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg / month</div><div class="stat-value" id="roses-avg">–</div></div>
@@ -573,6 +575,7 @@
             const names = ['Total', 'This month', 'Avg / month', 'Avg hours / month', 'Hours this month'];
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             document.getElementById('roses-total-card').style.display = 'none';
+            document.querySelector('.roses-stats').classList.add('roses-mode');
             document.getElementById('hours-month-card').style.display = '';
             document.getElementById('roses-total').textContent = money(R.total);
             document.getElementById('roses-month').textContent = money(R.thisMonth);
@@ -593,6 +596,7 @@
             const names = ['Current', 'Goal', 'To go', 'Change'];
             document.getElementById('hours-month-card').style.display = 'none';
             document.getElementById('roses-total-card').style.display = '';
+            document.querySelector('.roses-stats').classList.remove('roses-mode');
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             const cur = W.weights[W.weights.length - 1], start = W.weights[0], diff = cur - start;
             document.getElementById('roses-total').textContent = cur + ' lb';
