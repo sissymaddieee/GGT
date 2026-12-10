@@ -164,7 +164,8 @@
 
         /* column 1: closet (natural height) + roses panel (fills the rest) */
         .col-stack { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
-        .col-stack > .panel.closet { flex: 0 0 50%; display: flex; min-height: 0; }  /* closet size: change 50% to taste */
+        .compact-row > .panel.closet { display: flex; min-height: 0; padding: 0; }
+        .compact-row > .panel.closet iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
         .roses-panel {
             flex: 1; min-height: 0; margin: 0; padding: 0.5rem 0.7rem;
             display: flex; flex-direction: column;
@@ -199,7 +200,7 @@
             · Days owned <span id="stat-days"></span>
         </div>
 
-        <!-- ROW 1: STATS+CLOSET | BLACKMAIL | LIBRARY -->
+        <!-- ROW 1: STATS | BLACKMAIL | LIBRARY -->
         <div class="top-row">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
@@ -218,7 +219,6 @@
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
-                <div class="panel closet" data-section="closet"><iframe id="closetFrame" scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-wardrobe.html"></iframe></div>
             </div>
             <div class="col-stack">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
@@ -226,8 +226,8 @@
             <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#library"></iframe></div>
         </div>
 
-        <!-- ROW 2: Protocols (full width) -->
-        <div class="row compact-row" style="grid-template-columns: 1fr; gap: 0.5rem;">
+        <!-- ROW 2: Protocols | Closet -->
+        <div class="row compact-row" style="grid-template-columns: 2fr 1fr; gap: 0.5rem;">
                 <!-- Protocols (COMPACT) -->
                 <div class="section" data-section="protocols" style="padding: 0.3rem;">
                     <div class="section-title" style="font-size: 1.2rem; margin-bottom: 0.2rem;">📋 Protocols</div>
@@ -286,6 +286,7 @@
                     </div>
                 </div>
 
+                <div class="panel closet" data-section="closet"><iframe id="closetFrame" scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-wardrobe.html"></iframe></div>
         </div>
 
         <!-- QUOTE (bottom) -->
@@ -341,7 +342,7 @@
                 }
             } catch (e) {}
         }
-        const panels = [...document.querySelectorAll('.top-row iframe')];
+        const panels = [...document.querySelectorAll('.top-row iframe, #closetFrame')];
         panels.forEach(f => {
             f.addEventListener('load', () => {
                 fitPanel(f);

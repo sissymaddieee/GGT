@@ -806,6 +806,7 @@
                 document.getElementById('clipSearch').addEventListener('input', filterAndRenderLibrary);
                 setupClipMenu();
                 document.querySelectorAll('#libToggle button').forEach(b => b.onclick = () => setLibMode(b.dataset.mode));
+                setLibMode('todo');   // default view: Incomplete
 
                 renderTagFilters([...categories].sort((a, b) => a.localeCompare(b)));
                 
