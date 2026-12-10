@@ -512,6 +512,11 @@
         .cf-info { text-align: center; margin-top: 0.5rem; }
         /* blackmail embedded alone: cover size set by fitBlackmail() to fill the panel */
         body.only-blackmail #bmFlow { height: calc(var(--bm-size, 190px) + 70px); }
+        /* #library embed: fill the dashboard box; the clip list scrolls inside instead of being cut off */
+        body.only-library #libraryPanel { display: flex; flex-direction: column; min-height: 0; }
+        body.only-library #librarySection[style*="block"] { display: flex !important; flex-direction: column; flex: 1; min-height: 0; }
+        body.only-library #clipsList { flex: 1; min-height: 0; overflow-y: auto; }
+        body.only-library .todo-list { max-height: none; overflow: visible; }
         body.only-blackmail #bmFlow .cf-item { width: var(--bm-size, 190px); height: var(--bm-size, 190px); margin-left: calc(var(--bm-size, 190px) / -2); }
         body.only-blackmail #bmFlow .cf-arrow { top: calc(var(--bm-size, 190px) / 2); }
         .desc-tip {
