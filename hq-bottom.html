@@ -1721,15 +1721,10 @@
             document.getElementById('bmSlider').value = bmIndex;
 
             const item = bmShown[bmIndex];
-            const tags = [item.month.toLowerCase(), item.year];
             document.getElementById('bmInfo').innerHTML = `
                 <p class="cf-title">${escapeHTML(item.title)}</p>
-                <div class="cf-meta">${tags.map(t => `<span class="tag-badge hashtag sissy" data-tag="${escapeHTML(t)}">${escapeHTML(t)}</span>`).join('')}</div>
-                <a href="${item.link}" class="clip-link" target="_blank" rel="noopener" id="bmView">View</a>
                 <div class="cf-count">${bmIndex + 1} / ${bmShown.length}</div>
             `;
-            document.getElementById('bmView').onclick = e => { if (embedFor(item.link)) { e.preventDefault(); openBlackmailItem(bmIndex); } };
-            document.querySelectorAll('#bmInfo .hashtag').forEach(el => el.onclick = () => addBmHashtag(el.dataset.tag));
         }
 
         window.addEventListener('load', loadBlackmail);
