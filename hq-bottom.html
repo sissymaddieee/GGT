@@ -521,8 +521,11 @@
         body.only-library #librarySection[style*="block"] { display: flex !important; flex-direction: column; flex: 1; min-height: 0; }
         body.only-library #clipsList { flex: 1; min-height: 0; overflow-y: auto; }
         .lib-body { display: flex; gap: 0.5rem; align-items: stretch; }
-        .lib-body > .lib-toggle { flex-direction: column; justify-content: center; margin: 0; align-self: center; }
-        .lib-body > .lib-toggle button { flex: 0 0 auto; white-space: nowrap; text-align: left; }
+        .lib-side { display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; width: 150px; flex: 0 0 150px; }
+        .lib-side .clip-search-wrap { margin: 0; width: 100%; }
+        .lib-side .clip-menu { right: auto; width: 320px; max-width: calc(100vw - 30px); }
+        .lib-side .lib-toggle { flex-direction: column; margin: 0; }
+        .lib-side .lib-toggle button { flex: 0 0 auto; white-space: nowrap; text-align: left; }
         .lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         body.only-library .lib-body { flex: 1; min-height: 0; }
         body.only-library .lib-main { min-height: 0; }
@@ -703,17 +706,19 @@
                     </div>
                     
                     <div class="lib-body">
+                    <div class="lib-side">
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Done <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                     </div>
-                    <div class="lib-main">
                     <div class="clip-search-wrap" id="clipSearchWrap">
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
                         <button type="button" id="clipMenuToggle" aria-label="Show clips">▾</button>
                         <div class="clip-menu" id="clipMenu" role="listbox"></div>
                     </div>
+                    </div>
+                    <div class="lib-main">
                     <div class="tag-filter-bar" id="tagFilterBar"></div>
 
                     <div id="clipsList" class="coverflow-wrap"></div>
