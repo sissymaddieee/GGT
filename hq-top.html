@@ -177,8 +177,10 @@
         .stats-footnote .roses-budget { display: inline-flex; margin: 0 0 0 1rem; opacity: 1; }
         .stats-footnote .roses-budget-label { font-size: 1.1rem; }
         .stats-footnote .roses-budget-track { flex: 0 0 220px; display: block; height: 20px; background: #fff; border: 2px solid #FF69B4; box-sizing: border-box; }
-        .roses-head { justify-content: flex-end; }
-        .roses-head:has(.roses-toggle[style*="none"]) { display: none; }
+        .roses-head { justify-content: flex-end; align-items: center; margin-bottom: 0.4rem; }
+        .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
+        .roses-head > .roses-toggle { margin-left: auto; }
+        .roses-toggle { flex-direction: column; }
         .top-row {
             display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.4rem;
@@ -244,13 +246,15 @@
         <div class="top-row">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
-                    <div class="roses-head"><span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span></div>
+                    <div class="roses-head">
                     <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg $</div><div class="stat-value" id="roses-avg">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg hrs</div><div class="stat-value" id="roses-best">–</div></div>
                         <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
+                    </div>
+                    <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
