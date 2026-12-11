@@ -199,14 +199,14 @@
             display: flex; flex-direction: column;
         }
         .roses-panel .section-title { margin-bottom: 0.2rem; }
-        .roses-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
+        .roses-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
         .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
         .roses-stats .stat-label { font-size: 0.75rem; }
         .roses-stats .stat-value { font-size: 1.35rem; }
         /* roses 2x2 order: averages on top, this-month stats below (weight view keeps DOM order) */
         .roses-stats.roses-mode > .stat-card:nth-child(3) { order: 1; }
         .roses-stats.roses-mode > .stat-card:nth-child(4) { order: 2; }
-        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; grid-column: 1 / -1; }
+        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; }
         .roses-stats.roses-mode > #hours-month-card { order: 4; }
         .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
