@@ -237,8 +237,7 @@
             💋 <span id="stat-followers-display"></span> followers (<span id="stat-ranking-display"></span>)
             · 🔒 <span id="stat-chastity"></span>
             <span class="roses-budget">
-                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
-                <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
+                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> spent this month</span>
             </span>
         </div>
 
@@ -469,21 +468,8 @@
                     }
                 });
 
-                const budgetLimit = 1000;
-                const percentUsed = Math.min((monthlySpend / budgetLimit) * 100, 100);
-                const isOver = monthlySpend > budgetLimit;
-
                 const spendEl = document.getElementById('personal-spend');
-                const barEl = document.getElementById('personal-bar');
-
                 if (spendEl) spendEl.textContent = '$' + monthlySpend.toFixed(2);
-                if (barEl) {
-                    barEl.style.width = percentUsed + '%';
-                    if (isOver) {
-                        barEl.style.background = 'linear-gradient(90deg, #ff0000, #dd0000)';
-                        barEl.textContent = '+$' + (monthlySpend - budgetLimit).toFixed(2);
-                    }
-                }
 
             } catch (e) {
                 console.log('Personal budget error:', e);
