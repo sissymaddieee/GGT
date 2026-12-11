@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="mobile.js?v=14" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Girl Training HQ 💕</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --hot-pink: #FF69B4;
+            --soft-pink: #FFB6D9;
+            --baby-pink: #FFC9E3;
+            --red: #FF1744;
+        }
+        html { background: linear-gradient(135deg, #FFE5F0 0%, #FFB6D9 50%, #FF94C8 100%) fixed; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #FFE5F0 0%, #FFB6D9 50%, #FF94C8 100%);
+            padding: 1rem 1rem 0.4rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '✨';
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '💖';
+            position: fixed;
+            top: 20%;
+            right: 8%;
+            font-size: 2.5rem;
+            opacity: 0.3;
+            animation: float 7s ease-in-out infinite 1s;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 0.4rem;
+        }
+        .title {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.8rem;
+            color: var(--hot-pink);
+            margin-bottom: 0rem;
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.2);
+            animation: headerBounce 2.5s ease-in-out infinite;
+        }
+        @keyframes headerBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--hot-pink);
+            font-weight: 600;
+            margin-top: 0.1rem;
+        }
+        .section {
+            background: white;
+            border: 3px solid var(--hot-pink);
+            border-radius: 15px;
+            padding: 0.6rem;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.2);
+            margin-bottom: 0.6rem;
+        }
+        .section-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.3rem;
+            color: var(--hot-pink);
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+        .section-title::first-letter {
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 182, 217, 0.15) 0%, rgba(255, 201, 227, 0.15) 100%);
+            padding: 0.5rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--hot-pink);
+            text-align: center;
+            margin-bottom: 0.3rem;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--hot-pink);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.1rem;
+        }
+        .stat-value {
+            font-size: 1.3rem;
+            color: var(--hot-pink);
+            font-weight: 700;
+        }
+        /* compact bottom row */
+        .compact-row > .section { padding: 0.35rem 0.5rem !important; margin-bottom: 0; }
+        .compact-row .section-title { font-size: 0.95rem !important; margin-bottom: 0.15rem !important; }
+        .compact-row .stat-card { padding: 0.2rem 0.4rem; margin-bottom: 0.2rem; }
+        .compact-row .stat-label { font-size: 0.6rem; }
+        .compact-row .stat-value { font-size: 0.85rem; }
+        .Protocols-cols { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, auto); grid-auto-flow: column; column-gap: 1.2rem; }
+        .Protocols-cols > ul { display: contents; }
+        .Protocols-cols li { break-inside: avoid; }
+        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: 1.08rem !important; line-height: 1.4 !important; }
+        .compact-row .Protocols-cols strong { font-size: 1.2rem !important; }
+        .compact-row [data-section="protocols"] .section-title { font-size: 1.3rem !important; }
+        .compact-row .Protocols-cols > ul > li { margin-bottom: 0.3rem !important; }
+        .compact-row #personal-bar { font-size: 0.6rem; }
+        .stats-footnote {
+            text-align: center; font-size: 1.4rem; color: #a0527a;
+            opacity: 0.8; margin: 0.4rem 0 0; letter-spacing: 0.02em;
+        }
+
+        /* full-width, fit-to-screen layout */
+        html, body { height: 100%; }
+        body { padding: 0.9rem; overflow: hidden; }
+        .container { max-width: none; height: 100%; display: flex; flex-direction: column; }
+        /* sparkly girly frame around the whole dashboard (desktop only) */
+        html:not(.phone) .container {
+            position: relative; box-sizing: border-box; padding: 0.6rem 0.65rem 0.45rem;
+            border: 5px solid transparent; border-radius: 24px;
+            background:
+                linear-gradient(#fff0f7, #ffe4f1) padding-box,
+                linear-gradient(120deg, #FF1493, #FFB6D9, #fff, #E0B0FF, #FF69B4, #FFC9E3, #fff, #FF1493) border-box;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 5px #FFB6D9, 0 0 22px rgba(255, 105, 180, 0.55), inset 0 0 14px rgba(255, 182, 217, 0.6);
+        }
+        #ggt-sparkles { position: absolute; inset: -5px; pointer-events: none; z-index: 60; }
+        html.phone #ggt-sparkles, html.phone .ggt-bow { display: none; }
+        #ggt-sparkles span {
+            position: absolute; transform: translate(-50%, -50%); line-height: 1;
+            text-shadow: 0 0 6px #fff, 0 0 10px rgba(255, 105, 180, 0.9);
+            animation: ggtTwinkle var(--d, 2.4s) ease-in-out var(--delay, 0s) infinite;
+        }
+        @keyframes ggtTwinkle {
+            0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.65) rotate(0deg); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
+        }
+        .ggt-bow { position: absolute; font-size: 1.7rem; z-index: 61; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(255, 20, 147, 0.45)); }
+        .stats-footnote { margin: 0 0 0.3rem; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; flex-wrap: wrap; }
+        .stats-footnote .roses-budget { display: inline-flex; margin: 0 0 0 1rem; opacity: 1; }
+        .stats-footnote .roses-budget-label { font-size: 1.1rem; }
+        .stats-footnote .roses-budget-track { flex: 0 0 220px; display: block; height: 20px; background: #fff; border: 2px solid #FF69B4; box-sizing: border-box; }
+        .roses-head { justify-content: flex-end; align-items: center; margin-bottom: 0.4rem; }
+        .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
+        .roses-head > .roses-toggle { margin-left: auto; }
+        .roses-toggle { flex-direction: column; }
+        .top-row {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;
+            flex: 1; min-height: 0; margin-bottom: 0.4rem;
+        }
+        .top-row > .panel { min-height: 0; display: flex; }
+        .top-row iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
+        .compact-row { margin-bottom: 0.2rem; flex: 0 0 36%; min-height: 0; }  /* bottom row height: change 36% to taste */
+        .compact-row > [data-section="protocols"] { height: 100%; box-sizing: border-box; overflow-y: auto; margin: 0; display: flex; flex-direction: column; justify-content: center; }
+        .compact-row .Protocols-cols { row-gap: 0.6rem; }
+        .header { margin-bottom: 0; }
+
+        /* column 1: closet (natural height) + roses panel (fills the rest) */
+        .col-stack { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
+        .compact-row > .panel.closet { display: flex; min-height: 0; padding: 0; }
+        .compact-row > .panel.closet iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
+        .roses-panel {
+            flex: 1; min-height: 0; margin: 0; padding: 0.5rem 0.7rem;
+            display: flex; flex-direction: column;
+        }
+        .roses-panel .section-title { margin-bottom: 0.2rem; }
+        .roses-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
+        .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
+        .roses-stats .stat-label { font-size: 0.75rem; }
+        .roses-stats .stat-value { font-size: 1.35rem; }
+        /* roses 2x2 order: averages on top, this-month stats below (weight view keeps DOM order) */
+        .roses-stats.roses-mode > .stat-card:nth-child(3) { order: 1; }
+        .roses-stats.roses-mode > .stat-card:nth-child(4) { order: 2; }
+        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; }
+        .roses-stats.roses-mode > #hours-month-card { order: 4; }
+        .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+        .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
+        .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+        .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
+        .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
+        .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+        .roses-budget-label { font-size: 0.9rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
+        .roses-budget-track { flex: 1; height: 24px; background: #f0f0f0; border-radius: 12px; overflow: hidden; }
+        /* charts sit inside a fixed-size box so they can never push the layout bigger (fixes huge charts after switching layouts) */
+        .roses-chart-wrap > canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+        /* column 2: blackmail (fills) + budget (compact) */
+        .col-stack > .panel.blackmail { flex: 1 1 auto; display: flex; min-height: 0; }
+        .budget-panel { margin: 0; padding: 0.4rem 0.7rem; }
+        .budget-panel .section-title { font-size: 1rem; margin-bottom: 0.1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="ggt-sparkles" aria-hidden="true"></div>
+        <span class="ggt-bow" aria-hidden="true" style="top:-16px; right:-12px; transform:rotate(18deg)">🎀</span>
+        <span class="ggt-bow" aria-hidden="true" style="bottom:-14px; left:-12px; transform:rotate(-18deg)">🎀</span>
+        <span class="ggt-bow" aria-hidden="true" style="bottom:-14px; right:-12px; transform:rotate(18deg)">🎀</span>
+        <!-- STATS (top) -->
+        <div class="stats-footnote">
+            💋 <span id="stat-followers-display"></span> followers (<span id="stat-ranking-display"></span>)
+            · 🔒 <span id="stat-chastity"></span>
+            <span class="roses-budget">
+                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
+                <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
+            </span>
+        </div>
+
+        <!-- ROW 1: STATS | BLACKMAIL | LIBRARY -->
+        <div class="top-row">
+            <div class="col-stack">
+                <div class="section roses-panel" data-section="roses">
+                    <div class="roses-head">
+                    <div class="roses-stats roses-mode">
+                        <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
+                        <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg $</div><div class="stat-value" id="roses-avg">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg hrs</div><div class="stat-value" id="roses-best">–</div></div>
+                        <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
+                    </div>
+                    <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
+                    </div>
+                    <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
+                </div>
+            </div>
+            <div class="col-stack">
+                <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
+            </div>
+            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#library"></iframe></div>
+        </div>
+
+        <!-- ROW 2: Protocols | Closet -->
+        <div class="row compact-row" style="grid-template-columns: 2fr 1fr; gap: 0.5rem;">
+                <!-- Protocols (COMPACT) -->
+                <div class="section" data-section="protocols" style="padding: 0.3rem;">
+                    <div class="Protocols-cols">
+                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">😵‍💫 Devotion</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Mantras, Reddit &amp; Stream</li>
+                                </ul>
+                            </li>
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">🥵 Pleasure</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Panty rub to Goddess/Cock, plug w/ permission, $20 per tollbooth</li>
+                                </ul>
+                            </li>
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">🎀 Presentation</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Chest/clit/legs wax, glutes 2/week</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">🔐 Chastity</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Princess holds keys if not in lockbox</li>
+                                </ul>
+                            </li>
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">⚠️ Discipline</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Pussy free (20 punches)</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
+                            <li style="margin-bottom: 0.25rem;">
+                                <strong style="color: #FF69B4; font-size: 0.9rem;">🚫 Boundaries</strong>
+                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
+                                    <li>• Princess &amp; Loyalfans</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="panel closet" data-section="closet"><iframe id="closetFrame" scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-wardrobe.html"></iframe></div>
+        </div>
+
+        <!-- QUOTE (bottom) -->
+    </div>
+    <script>
+        // Find the visible card inside an embedded panel: first element with a real border spanning most of the width
+        function findCard(d) {
+            const bw = d.body.clientWidth;
+            return [...d.body.querySelectorAll('*')].find(el => {
+                const cs = d.defaultView.getComputedStyle(el);
+                return parseFloat(cs.borderTopWidth) >= 2 && el.offsetWidth > bw * 0.8 && el.offsetParent !== null;
+            });
+        }
+
+        // Stretch each panel's card to full height, shrinking content to fit if needed (desktop and phone)
+        function fitPanel(f) {
+            try {
+                const d = f.contentDocument;
+                if (!d || !d.body) return;
+                let s = d.getElementById('hq-fit-style');
+                if (!s) { s = d.createElement('style'); s.id = 'hq-fit-style'; d.head.appendChild(s); }
+                s.textContent = 'html,body{margin:0!important;padding:0!important;height:100%!important;overflow:hidden!important;background:transparent!important}';
+                d.documentElement.style.zoom = 1;
+                d.querySelectorAll('[data-hq-fit]').forEach(el => {
+                    ['height', 'margin-top', 'margin-bottom', 'box-sizing', 'overflow'].forEach(p => el.style.removeProperty(p));
+                    el.removeAttribute('data-hq-fit');
+                });
+                const card = findCard(d);
+                f.style.height = '';
+                if (!card) return;
+                // Stretch the card and every wrapper above it to 100% height
+                let el = card;
+                while (el && el !== d.documentElement) {
+                    el.setAttribute('data-hq-fit', '');
+                    el.style.setProperty('height', '100%', 'important');
+                    el.style.setProperty('margin-top', '0', 'important');
+                    el.style.setProperty('margin-bottom', '0', 'important');
+                    el.style.setProperty('box-sizing', 'border-box', 'important');
+                    el = el.parentElement;
+                }
+                card.style.setProperty('overflow', 'hidden', 'important');
+                // Shrink content if it doesn't fit, keeping the section title at full size
+                const title = card.querySelector('.section-title') || d.querySelector('.section-title');
+                if (title) title.style.zoom = 1;
+                d.documentElement.style.zoom = 1;
+                for (let i = 0; i < 4; i++) {
+                    const z = parseFloat(d.documentElement.style.zoom) || 1;
+                    const need = card.scrollHeight, have = card.clientHeight;
+                    if (need <= have + 2) break;
+                    const nz = z * have / need;
+                    d.documentElement.style.zoom = nz.toFixed(3);
+                    if (title) title.style.zoom = (1 / nz).toFixed(3);
+                }
+            } catch (e) {}
+        }
+        const panels = [...document.querySelectorAll('.top-row iframe, #closetFrame')];
+        panels.forEach(f => {
+            f.addEventListener('load', () => {
+                fitPanel(f);
+                setTimeout(() => fitPanel(f), 600);
+                setTimeout(() => fitPanel(f), 2000);
+            });
+        });
+        let fitTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(fitTimer);
+            fitTimer = setTimeout(() => panels.forEach(fitPanel), 200);
+        });
+
+        // CSV line parser that respects quoted values like "$1,250.00"
+        function parseCSVLine(line) {
+            const out = []; let cur = ''; let q = false;
+            for (const c of line) {
+                if (c === '"') q = !q;
+                else if (c === ',' && !q) { out.push(cur.trim()); cur = ''; }
+                else cur += c;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+
+        function getOrdinalSuffix(num) {
+            const j = num % 10;
+            const k = num % 100;
+            if (j === 1 && k !== 11) return num + 'st';
+            if (j === 2 && k !== 12) return num + 'nd';
+            if (j === 3 && k !== 13) return num + 'rd';
+            return num + 'th';
+        }
+
+        // LOAD STATS FROM GOOGLE SHEETS
+        async function loadStats() {
+            try {
+                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?output=csv';
+                const response = await fetch(csvUrl);
+                const text = await response.text();
+                const lines = text.trim().split('\n');
+
+                lines.forEach(line => {
+                    const parts = parseCSVLine(line);
+                    if (parts.length >= 2) {
+                        const label = parts[0].toLowerCase();
+                        const value = parts[1];
+
+                        if (label.includes('followers')) {
+                            const el = document.getElementById('stat-followers-display');
+                            if (el) el.textContent = value;
+                        }
+                        if (label.includes('ranking')) {
+                            const el = document.getElementById('stat-ranking-display');
+                            if (el) el.textContent = getOrdinalSuffix(parseInt(value.replace(/[^0-9]/g, '')));
+                        }
+                        if (label.includes('chastity')) {
+                            const el = document.getElementById('stat-chastity');
+                            if (el) el.textContent = value + ' days';
+                        }
+                    }
+                });
+
+                const startDate = new Date('2025-10-01');
+                const today = new Date();
+                const daysOwned = Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                const dayEl = document.getElementById('stat-days');
+                if (dayEl) dayEl.textContent = daysOwned;
+
+            } catch (e) {
+                console.log('Stats fetch error:', e);
+            }
+        }
+
+        async function loadPersonalBudget() {
+            try {
+                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRWo2gLi9EBpyIWOSgCWHYDT6TN8zLNEd8ApjOFWfPSh3uYhSJ1yktTluLcKWipNw/pub?gid=525705376&single=true&output=csv';
+                const response = await fetch(csvUrl);
+                const csv = await response.text();
+                const lines = csv.trim().split('\n');
+
+                let monthlySpend = 0;
+                const currentMonth = new Date().toLocaleString('default', { month: 'long' }).toLowerCase();
+
+                lines.forEach((line, idx) => {
+                    if (idx === 0 || !line.trim()) return;
+                    const parts = parseCSVLine(line).map(p => p.replace(/"/g, ''));
+
+                    if (parts.length >= 3) {
+                        const month = parts[0].toLowerCase();
+                        const spend = parseFloat(parts[2].replace(/[^0-9.-]/g, '')) || 0;
+                        if (month.includes(currentMonth)) monthlySpend += spend;
+                    }
+                });
+
+                const budgetLimit = 1000;
+                const percentUsed = Math.min((monthlySpend / budgetLimit) * 100, 100);
+                const isOver = monthlySpend > budgetLimit;
+
+                const spendEl = document.getElementById('personal-spend');
+                const barEl = document.getElementById('personal-bar');
+
+                if (spendEl) spendEl.textContent = '$' + monthlySpend.toFixed(2);
+                if (barEl) {
+                    barEl.style.width = percentUsed + '%';
+                    if (isOver) {
+                        barEl.style.background = 'linear-gradient(90deg, #ff0000, #dd0000)';
+                        barEl.textContent = '+$' + (monthlySpend - budgetLimit).toFixed(2);
+                    }
+                }
+
+            } catch (e) {
+                console.log('Personal budget error:', e);
+            }
+        }
+
+        // ROSES SHEET SETTINGS — change these if your sheet layout differs
+        // Rows are sheet row numbers (row 1 = header). Columns: A=0, B=1, C=2, D=3, E=4...
+        const ROSES = {
+            firstRow: 2,     // first row with a roses entry
+            lastRow: 111,    // last row with a roses entry
+            totalRow: 112,   // row with the overall total
+            dateCol: 0,      // column with the date or month (A)
+            amountCol: 3,    // column with the amount (D)
+            typeCol: 5       // column that says "roses" (F)
+        };
+
+        const toNum = s => parseFloat(String(s || '').replace(/[^0-9.-]/g, '')) || 0;
+        const toAbs = s => Math.abs(toNum(s));   // roses are stored as negatives
+        const money = n => '$' + Math.round(n).toLocaleString();
+
+        async function loadBudget() {
+            try {
+                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRWo2gLi9EBpyIWOSgCWHYDT6TN8zLNEd8ApjOFWfPSh3uYhSJ1yktTluLcKWipNw/pub?gid=59899658&single=true&output=csv';
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error('sheet returned ' + response.status + ' — is this tab published?');
+                const csv = await response.text();
+                if (csv.trim().startsWith('<')) throw new Error('got a web page instead of CSV — publish this tab as CSV');
+                const lines = csv.split(/\r?\n/);
+
+                // Group entries by month
+                const months = new Map();
+                for (let r = ROSES.firstRow; r <= ROSES.lastRow && r <= lines.length; r++) {
+                    const p = parseCSVLine(lines[r - 1] || '');
+                    const isRoses = (p[ROSES.typeCol] || '').toLowerCase().includes('roses');
+                    const amt = toAbs(p[ROSES.amountCol]);
+                    const raw = (p[ROSES.dateCol] || '').trim();
+                    if (!isRoses || !raw || !amt) continue;   // only rows marked "roses" in column F
+                    const dt = new Date(raw);
+                    let key, sort = null;
+                    if (!isNaN(dt)) {
+                        key = dt.toLocaleString('en-US', { month: 'short', year: '2-digit' });
+                        sort = dt.getFullYear() * 12 + dt.getMonth();
+                    } else {
+                        key = raw;
+                    }
+                    if (!months.has(key)) months.set(key, { sum: 0, sort, order: months.size });
+                    months.get(key).sum += amt;
+                }
+                let entries = [...months.entries()];
+                if (entries.every(([, v]) => v.sort !== null)) entries.sort((a, b) => a[1].sort - b[1].sort);
+
+                const labels = entries.map(([k]) => k);
+                const monthly = entries.map(([, v]) => v.sum);
+                let run = 0;
+                const cumulative = monthly.map(v => (run += v));
+
+                // Total from row 112 (falls back to the sum of entries)
+                const totalRow = parseCSVLine(lines[ROSES.totalRow - 1] || '');
+                const total = toAbs(totalRow[ROSES.amountCol]) || run;
+
+                const nowKey = new Date().toLocaleString('en-US', { month: 'short', year: '2-digit' });
+                const thisMonth = months.has(nowKey) ? months.get(nowKey).sum : 0;
+                const avg = monthly.length ? run / monthly.length : 0;
+                let bestIdx = monthly.indexOf(Math.max(...monthly));
+
+                ROSES_DATA = {
+                    labels, monthly, cumulative, total, thisMonth, avg,
+                    best: bestIdx >= 0 ? labels[bestIdx] : '–',
+                    sorts: entries.map(([, v]) => v.sort)
+                };
+                HOURS_DATA = await loadCamHours();
+                let saved = null; try { saved = localStorage.getItem('rosesView'); } catch (e) {}
+                renderRoses(saved || 'both');
+            } catch (e) {
+                console.log('Budget error:', e);
+                const wrap = document.querySelector('.roses-chart-wrap');
+                if (wrap) wrap.innerHTML = '<div style="color:#FF1744;font-size:0.75rem;text-align:center;padding:0.5rem;">Couldn\'t load roses sheet: ' + (e.message || e) + '</div>';
+            }
+        }
+
+        // HOURS STREAMED — "Cam Hours" tab of GGT Stats (A = month like "Nov 2026", B = hours)
+        let ROSES_DATA = null, HOURS_DATA = null, rosesChart = null;
+        const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+        const hrs = n => (Math.round(n * 10) / 10) + 'h';
+
+        async function loadCamHours() {
+            try {
+                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?gid=5101&single=true&output=csv';
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error('sheet returned ' + response.status);
+                const csv = await response.text();
+                if (csv.trim().startsWith('<')) throw new Error('Cam Hours tab is not published as CSV');
+                const out = new Map();   // sort key -> { label, hours }
+                csv.split(/\r?\n/).slice(1).forEach(line => {
+                    const p = parseCSVLine(line);
+                    const m = String(p[0] || '').trim().match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{2,4})$/);
+                    if (!m) return;
+                    const mi = MONTHS.indexOf(m[1].toLowerCase());
+                    let yr = parseInt(m[2], 10); if (yr < 100) yr += 2000;
+                    if (mi < 0) return;
+                    const d = new Date(yr, mi, 1);
+                    out.set(yr * 12 + mi, { label: d.toLocaleString('en-US', { month: 'short', year: '2-digit' }), hours: toNum(p[1]) });
+                });
+                return out;
+            } catch (e) {
+                console.log('Cam hours error:', e);
+                return null;
+            }
+        }
+
+        function setRosesStats(view) {
+            const R = ROSES_DATA, H = HOURS_DATA;
+            const names = ['Total', 'This month', 'Avg $', 'Avg hrs', 'This month'];
+            ['roses-avg', 'roses-best'].forEach(id => document.getElementById(id).parentElement.style.display = '');
+            document.querySelector('.roses-stats').style.display = '';
+            document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
+            document.getElementById('roses-total-card').style.display = 'none';
+            document.querySelector('.roses-stats').classList.add('roses-mode');
+            document.getElementById('hours-month-card').style.display = 'none';
+            document.getElementById('roses-total').textContent = money(R.total);
+            document.getElementById('roses-month').textContent = money(R.thisMonth);
+            document.getElementById('roses-avg').textContent = money(R.avg);
+            let total = 0, cur = null, active = 0;
+            if (H && H.size) {
+                total = [...H.values()].reduce((a, v) => a + v.hours, 0);
+                active = [...H.values()].filter(v => v.hours > 0).length;
+                const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
+            }
+            document.getElementById('roses-best').textContent = H && H.size ? hrs(active ? total / active : 0) : '–';
+            document.getElementById('roses-month').textContent = money(R.thisMonth) + (H && H.size ? ' · ' + hrs(cur ? cur.hours : 0) : '');
+        }
+
+        let WEIGHT_DATA = null;
+        function setWeightStats() {
+            const W = WEIGHT_DATA;
+            const names = ['Current', 'Goal', 'To go', 'Change'];
+            document.querySelector('.roses-stats').style.display = 'none';
+            document.getElementById('hours-month-card').style.display = 'none';
+            document.getElementById('roses-total-card').style.display = '';
+            document.querySelector('.roses-stats').classList.remove('roses-mode');
+            document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
+            const cur = W.weights[W.weights.length - 1], start = W.weights[0], diff = cur - start;
+            document.getElementById('roses-total').textContent = cur + ' lb';
+            document.getElementById('roses-month').textContent = W.goal + ' lb';
+            document.getElementById('roses-avg').textContent = Math.max(0, Math.round((cur - W.goal) * 10) / 10) + ' lb';
+            document.getElementById('roses-best').textContent = (diff > 0 ? '+' : '') + (Math.round(diff * 10) / 10) + ' lb';
+        }
+
+        function renderRoses(view) {
+            if (view !== 'weight') view = 'both';   // only two views: roses (both graphic) and weight
+            const R = ROSES_DATA, H = HOURS_DATA;
+            const weightBtn = document.querySelector('.roses-toggle button[data-view="weight"]');
+            if (weightBtn) weightBtn.style.display = WEIGHT_DATA ? '' : 'none';
+            if (view === 'weight' && !WEIGHT_DATA) view = 'both';
+            const rc = document.getElementById('rosesChart'), wc = document.getElementById('weightChart');
+            if (rc) rc.style.visibility = view === 'weight' ? 'hidden' : 'visible';
+            if (wc) wc.style.visibility = view === 'weight' ? 'visible' : 'hidden';
+            if (view === 'weight') {
+                try { localStorage.setItem('rosesView', view); } catch (e) {}
+                document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', (b.dataset.view === 'weight') === (view === 'weight')));
+                const toggle = document.querySelector('.roses-toggle');
+                if (toggle) toggle.style.display = '';
+                setWeightStats();
+                return;
+            }
+            if (!R) return;
+            if (!H || !H.size) view = 'roses';   // no hours data: fall back to the original chart
+            try { localStorage.setItem('rosesView', view); } catch (e) {}
+            document.querySelectorAll('.roses-toggle button').forEach(b => b.classList.toggle('on', (b.dataset.view === 'weight') === (view === 'weight')));
+            const toggle = document.querySelector('.roses-toggle');
+            if (toggle) toggle.style.display = WEIGHT_DATA ? '' : 'none';
+            setRosesStats(view);
+            view = 'roses';   // chart shows roses only; hours live in the stat boxes
+
+            // Month axis: roses months, plus hours months when hours are shown (both sorted by date)
+            let labels = R.labels.slice(), keys = R.sorts.slice();
+            const datable = keys.every(k => k !== null);
+            if (view !== 'roses' && datable) {
+                const all = new Map(keys.map((k, i) => [k, labels[i]]));
+                if (view === 'hours') all.clear();
+                H.forEach((v, k) => { if (!all.has(k)) all.set(k, v.label); });
+                keys = [...all.keys()].sort((a, b) => a - b);
+                labels = keys.map(k => all.get(k));
+            }
+            const rosesBy = new Map(R.sorts.map((k, i) => [k, R.monthly[i]]));
+            const hoursBy = new Map(); if (H) H.forEach((v, k) => hoursBy.set(k, v.hours));
+            const hoursByLabel = new Map(); if (H) H.forEach(v => hoursByLabel.set(v.label, v.hours));
+            const rosesSeries = datable ? keys.map(k => rosesBy.get(k) ?? 0) : R.monthly;
+            const hoursSeries = datable ? keys.map(k => hoursBy.get(k) ?? 0) : labels.map(l => hoursByLabel.get(l) ?? 0);
+
+            const rosesBar = {
+                type: 'bar', label: 'Roses', data: rosesSeries,
+                backgroundColor: 'rgba(255, 105, 180, 0.55)', borderColor: '#FF69B4',
+                borderWidth: 1, borderRadius: 6, yAxisID: 'y'
+            };
+            const hoursColor = '#7E57C2';
+            let datasets, scales;
+            const x = { ticks: { color: '#FF69B4', font: { size: 10 } }, grid: { display: false } };
+            const yMoney = { position: 'left', ticks: { color: '#FF69B4', font: { size: 10 }, callback: v => money(v) }, grid: { color: 'rgba(255, 105, 180, 0.1)' } };
+            if (view === 'roses') {
+                datasets = [rosesBar];
+                scales = { x, y: yMoney };
+            } else if (view === 'hours') {
+                datasets = [{ type: 'bar', label: 'Hours', data: hoursSeries, backgroundColor: 'rgba(126, 87, 194, 0.55)', borderColor: hoursColor, borderWidth: 1, borderRadius: 6, yAxisID: 'y' }];
+                scales = { x, y: { position: 'left', beginAtZero: true, ticks: { color: hoursColor, font: { size: 10 }, callback: v => v + 'h' }, grid: { color: 'rgba(126, 87, 194, 0.1)' } } };
+            } else {
+                datasets = [
+                    rosesBar,
+                    { type: 'line', label: 'Hours', data: hoursSeries, borderColor: hoursColor, backgroundColor: hoursColor, borderWidth: 2, tension: 0.35, pointRadius: 2, yAxisID: 'y1' }
+                ];
+                scales = { x, y: yMoney, y1: { position: 'right', beginAtZero: true, ticks: { color: hoursColor, font: { size: 10 }, callback: v => v + 'h' }, grid: { display: false } } };
+            }
+
+            const ctx = document.getElementById('rosesChart');
+            if (!ctx || !labels.length) return;
+            if (rosesChart) rosesChart.destroy();
+            rosesChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: datasets.length > 1, labels: { color: '#FF69B4', font: { size: 11 }, usePointStyle: true } },
+                        tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (c.dataset.label === 'Hours' ? hrs(c.parsed.y) : money(c.parsed.y)) } }
+                    },
+                    scales
+                }
+            });
+        }
+
+        async function loadWeightChart() {
+            try {
+                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?gid=771664105&single=true&output=csv';
+                const response = await fetch(csvUrl);
+                const csv = await response.text();
+                const lines = csv.trim().split('\n');
+
+                const dates = [];
+                const weights = [];
+                const goal = 180;
+                const goals = [];
+
+                for (let i = 1; i < lines.length; i++) {
+                    const row = parseCSVLine(lines[i]);
+                    const date = (row[0] || '').trim();
+                    const weight = parseFloat((row[1] || '').replace(/[^0-9.-]/g, '')) || null;
+
+                    if (date && weight !== null) {
+                        dates.push(date);
+                        weights.push(weight);
+                        goals.push(goal);
+                    }
+                }
+
+                const trendData = calculateTrend(weights);
+                if (weights.length) {
+                    WEIGHT_DATA = { weights, goal };
+                    let saved = null; try { saved = localStorage.getItem('rosesView'); } catch (e) {}
+                    if (ROSES_DATA || saved === 'weight') renderRoses(saved || 'both');
+                }
+
+                const ctx = document.getElementById('weightChart');
+                if (ctx && weights.length > 0) {
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dates,
+                            datasets: [
+                                {
+                                    label: 'Current Weight',
+                                    data: weights,
+                                    borderColor: '#FF69B4',
+                                    backgroundColor: 'rgba(255, 105, 180, 0.1)',
+                                    borderWidth: 2,
+                                    fill: true,
+                                    tension: 0.4,
+                                    pointBackgroundColor: '#FF69B4',
+                                    pointBorderColor: '#fff',
+                                    pointBorderWidth: 2,
+                                    pointRadius: 4
+                                },
+                                {
+                                    label: 'Goal Weight',
+                                    data: goals,
+                                    borderColor: '#00ff00',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    fill: false,
+                                    tension: 0,
+                                    pointRadius: 0
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false,
+                                    labels: { color: '#FF69B4', font: { size: 12 }, usePointStyle: true }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    ticks: { color: '#FF69B4', font: { size: 10 } },
+                                    grid: { color: 'rgba(255, 105, 180, 0.1)' }
+                                },
+                                x: {
+                                    ticks: { color: '#FF69B4', font: { size: 9 } },
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.log('Weight chart error:', e);
+            }
+        }
+
+        function calculateTrend(data) {
+            if (data.length < 2) return data;
+            const n = data.length;
+            const xMean = (n - 1) / 2;
+            const yMean = data.reduce((a, b) => a + b, 0) / n;
+            let numerator = 0, denominator = 0;
+            for (let i = 0; i < n; i++) {
+                numerator += (i - xMean) * (data[i] - yMean);
+                denominator += (i - xMean) * (i - xMean);
+            }
+            const slope = denominator === 0 ? 0 : numerator / denominator;
+            const intercept = yMean - slope * xMean;
+            return data.map((_, i) => slope * i + intercept);
+        }
+
+        loadStats();
+        loadBudget();
+        loadPersonalBudget();
+        loadWeightChart();
+    
+        // twinkling sparkles scattered along the frame
+        (function sparkles() {
+            const box = document.getElementById('ggt-sparkles');
+            if (!box) return;
+            const glyphs = ['✦', '✧', '♡', '⋆', '✦', '❀'];
+            const colors = ['#FF1493', '#FF69B4', '#fff', '#E0B0FF', '#FFB6D9'];
+            const pts = [];
+            for (let i = 0; i < 24; i++) { pts.push([3 + i * 94 / 23, 0]); pts.push([3 + i * 94 / 23, 100]); }
+            for (let i = 1; i < 10; i++) { pts.push([0, i * 10]); pts.push([100, i * 10]); }
+            pts.forEach(([x, y], i) => {
+                const el = document.createElement('span');
+                el.textContent = glyphs[i % glyphs.length];
+                el.style.left = (x + (Math.random() - 0.5) * 2) + '%';
+                el.style.top = (y + (y === 0 || y === 100 ? 0 : (Math.random() - 0.5) * 3)) + '%';
+                el.style.color = colors[(i * 7) % colors.length];
+                el.style.fontSize = (0.85 + Math.random() * 0.6).toFixed(2) + 'rem';
+                el.style.setProperty('--d', (1.8 + Math.random() * 2).toFixed(2) + 's');
+                el.style.setProperty('--delay', (-Math.random() * 3).toFixed(2) + 's');
+                box.appendChild(el);
+            });
+        })();
+</script>
+</body>
+</html>
