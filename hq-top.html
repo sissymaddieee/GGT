@@ -173,7 +173,12 @@
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
         }
         .ggt-bow { position: absolute; font-size: 1.7rem; z-index: 61; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(255, 20, 147, 0.45)); }
-        .stats-footnote { margin: 0 0 0.3rem; font-size: 1.6rem; }
+        .stats-footnote { margin: 0 0 0.3rem; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; flex-wrap: wrap; }
+        .stats-footnote .roses-budget { display: inline-flex; margin: 0 0 0 1rem; opacity: 1; }
+        .stats-footnote .roses-budget-label { font-size: 1.1rem; }
+        .stats-footnote .roses-budget-track { flex: 0 0 220px; display: block; height: 20px; }
+        .roses-head { justify-content: flex-end; }
+        .roses-head:has(.roses-toggle[style*="none"]) { display: none; }
         .top-row {
             display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.4rem;
@@ -229,17 +234,17 @@
         <div class="stats-footnote">
             <span id="stat-ranking-display"></span> · <span id="stat-followers-display"></span> followers
             · 🔒 <span id="stat-chastity"></span>
+            <span class="roses-budget">
+                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
+                <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
+            </span>
         </div>
 
         <!-- ROW 1: STATS | BLACKMAIL | LIBRARY -->
         <div class="top-row">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
-                    <div class="roses-budget">
-                        <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
-                        <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
-                        <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
-                    </div>
+                    <div class="roses-head"><span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span></div>
                     <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
