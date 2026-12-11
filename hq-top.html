@@ -227,27 +227,24 @@
         <span class="ggt-bow" aria-hidden="true" style="bottom:-14px; right:-12px; transform:rotate(18deg)">🎀</span>
         <!-- STATS (top) -->
         <div class="stats-footnote">
-            Chaturbate <span id="stat-ranking-display"></span> · <span id="stat-followers-display"></span> followers
-            · Chastity PR <span id="stat-chastity"></span>
-            · Days owned <span id="stat-days"></span>
+            <span id="stat-ranking-display"></span> · <span id="stat-followers-display"></span> followers
+            · 🔒 <span id="stat-chastity"></span>
         </div>
 
         <!-- ROW 1: STATS | BLACKMAIL | LIBRARY -->
         <div class="top-row">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
-                    <div class="section-title roses-head">📊 Whore Stats
-                        <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
-                    </div>
                     <div class="roses-budget">
-                        <span class="roses-budget-label">💰 Budget <span id="personal-spend">$0</span> / $1000</span>
+                        <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
                         <div class="roses-budget-track"><div id="personal-bar" style="height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></div></div>
+                        <span class="roses-toggle" style="display:none"><button data-view="both" onclick="renderRoses('both')">🌹</button><button data-view="weight" onclick="renderRoses('weight')">⚖️</button></span>
                     </div>
                     <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Avg $ / month</div><div class="stat-value" id="roses-avg">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Avg hours / month</div><div class="stat-value" id="roses-best">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg $</div><div class="stat-value" id="roses-avg">–</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg hrs</div><div class="stat-value" id="roses-best">–</div></div>
                         <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
@@ -263,7 +260,6 @@
         <div class="row compact-row" style="grid-template-columns: 2fr 1fr; gap: 0.5rem;">
                 <!-- Protocols (COMPACT) -->
                 <div class="section" data-section="protocols" style="padding: 0.3rem;">
-                    <div class="section-title" style="font-size: 1.2rem; margin-bottom: 0.2rem;">📋 Protocols</div>
                     <div class="Protocols-cols">
                         <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
                             <li style="margin-bottom: 0.25rem;">
@@ -707,7 +703,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: '#FF69B4', font: { size: 11 }, usePointStyle: true } },
+                        legend: { display: datasets.length > 1, labels: { color: '#FF69B4', font: { size: 11 }, usePointStyle: true } },
                         tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (c.dataset.label === 'Hours' ? hrs(c.parsed.y) : money(c.parsed.y)) } }
                     },
                     scales
