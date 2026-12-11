@@ -260,7 +260,7 @@
             padding: 0.5rem 0.7rem; margin-bottom: 0.6rem;
             font-size: 0.8rem; font-weight: 600; color: #d6408e; text-align: center;
         }
-        #tagFilterBar { display: none !important; }
+        #tagFilterBar, .pl-add-btn { display: none !important; }
         .tag-filter-bar {
             display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem;
         }
@@ -692,7 +692,7 @@
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Done <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
-                        <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
+                        <button type="button" data-mode="playlists" style="display: none;">🎧 Playlists <span id="plCount"></span></button>
                     </div>
                     <div class="clip-search-wrap" id="clipSearchWrap">
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
