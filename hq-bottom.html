@@ -710,6 +710,7 @@
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Done <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
+                        <button type="button" data-mode="fav">⭐ Favorites <span id="favCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                     </div>
                     <div class="clip-search-wrap" id="clipSearchWrap">
@@ -901,12 +902,14 @@
 
         let libMode = 'album'; // 'album' = completed clips as albums, 'todo' = incomplete clips as a list
         const isIncomplete = clip => clip.notes.toLowerCase().includes('incomplete');
+        const isFav = clip => clip.notes.toLowerCase().includes('favorite');
+        const albumMode = () => libMode === 'album' || libMode === 'fav';
 
         function setLibMode(mode) {
             libMode = mode;
             document.querySelectorAll('#libToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
             closeClipMenu();
-            document.getElementById('clipMenuToggle').style.display = mode === 'album' ? '' : 'none';
+            document.getElementById('clipMenuToggle').style.display = albumMode() ? '' : 'none';
             filterAndRenderLibrary();
         }
 
@@ -936,15 +939,19 @@
             const todo = clips.filter(isIncomplete).length;
             document.getElementById('todoCount').textContent = todo;
             document.getElementById('doneCount').textContent = clips.length - todo;
+            document.getElementById('favCount').textContent = clips.filter(isFav).length;
 
             document.getElementById('plCount').textContent = playlists.length;
-            document.getElementById('clipSearchWrap').style.display = libMode === 'album' ? '' : 'none';
+            document.getElementById('clipSearchWrap').style.display = albumMode() ? '' : 'none';
             document.getElementById('tagFilterBar').style.display = libMode === 'playlists' ? 'none' : '';
 
             if (libMode === 'playlists') {
                 renderPlaylists();
             } else if (libMode === 'todo') {
                 renderTodoList(filtered.filter(isIncomplete));
+            } else if (libMode === 'fav') {
+                renderLibrary(filtered.filter(isFav));
+                renderClipMenu();
             } else {
                 renderLibrary(filtered.filter(c => !isIncomplete(c)));
                 renderClipMenu();
@@ -1159,7 +1166,7 @@
         }
 
         function openClipMenu() {
-            if (libMode !== 'album') return;
+            if (!albumMode()) return;
             menuActive = -1;
             renderClipMenu();
             document.getElementById('clipSearchWrap').classList.add('open');
@@ -1189,7 +1196,7 @@
                 else { input.focus(); }
             });
             input.addEventListener('keydown', e => {
-                if (libMode !== 'album') return;
+                if (!albumMode()) return;
                 if (!wrap.classList.contains('open')) openClipMenu();
                 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                     e.preventDefault();
