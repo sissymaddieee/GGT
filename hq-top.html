@@ -595,6 +595,7 @@
             const R = ROSES_DATA, H = HOURS_DATA;
             const names = ['Total', 'This month', 'Avg $', 'Avg hrs', 'This month'];
             ['roses-avg', 'roses-best'].forEach(id => document.getElementById(id).parentElement.style.display = '');
+            document.querySelector('.roses-stats').style.display = '';
             document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
             document.getElementById('roses-total-card').style.display = 'none';
             document.querySelector('.roses-stats').classList.add('roses-mode');
@@ -616,7 +617,7 @@
         function setWeightStats() {
             const W = WEIGHT_DATA;
             const names = ['Current', 'Goal', 'To go', 'Change'];
-            ['roses-avg', 'roses-best'].forEach(id => document.getElementById(id).parentElement.style.display = 'none');
+            document.querySelector('.roses-stats').style.display = 'none';
             document.getElementById('hours-month-card').style.display = 'none';
             document.getElementById('roses-total-card').style.display = '';
             document.querySelector('.roses-stats').classList.remove('roses-mode');
