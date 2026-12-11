@@ -889,7 +889,7 @@
         }
 
         function filterAndRenderLibrary() {
-            const query = document.getElementById('clipSearch').value.toLowerCase().trim();
+            const query = libMode === 'todo' ? '' : document.getElementById('clipSearch').value.toLowerCase().trim();
             const words = query.split(/\s+/).filter(Boolean);
             const hashtags = words.filter(w => w.startsWith('#') && w.length > 1).map(w => w.slice(1).replace(/[^a-z0-9]/g, ''));
             const text = words.filter(w => !w.startsWith('#')).join(' ');
@@ -915,7 +915,7 @@
             document.getElementById('doneCount').textContent = clips.length - todo;
 
             document.getElementById('plCount').textContent = playlists.length;
-            document.getElementById('clipSearchWrap').style.display = libMode === 'playlists' ? 'none' : '';
+            document.getElementById('clipSearchWrap').style.display = libMode === 'album' ? '' : 'none';
             document.getElementById('tagFilterBar').style.display = libMode === 'playlists' ? 'none' : '';
 
             if (libMode === 'playlists') {
