@@ -637,6 +637,10 @@
             padding: 0.35rem; text-align: left;
         }
         .todo-item .pl-pop { left: auto; right: 0; transform: none; }
+        .clip-act-wrap { position: fixed; width: 0; height: 0; margin: 0; z-index: 3000; }
+        .clip-act-wrap .pl-pop { bottom: auto; top: 6px; }
+        .clip-desc { font-size: 0.8rem; line-height: 1.35; color: #333; padding: 0.3rem 0.4rem; max-height: 180px; overflow-y: auto; white-space: pre-wrap; }
+        #cfInfo, #cfSlider { display: none !important; }
         .pl-pop-head { font-size: 0.7rem; font-weight: 700; color: var(--hot-pink); padding: 0.2rem 0.4rem; }
         .pl-pop-item {
             display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.4rem; border-radius: 6px;
@@ -902,6 +906,7 @@
                 const slugs = clip.tags.map(tagSlug);
                 const matchesText = !text ||
                     clip.title.toLowerCase().includes(text) ||
+                    (clip.description || '').toLowerCase().includes(text) ||
                     slugs.some(t => t.includes(text.replace(/[^a-z0-9]/g, '')));
                 const matchesTags = hashtags.every(h => {
                     if ('favorite'.startsWith(h) || h === 'fav' || h === 'favourite') return notes.includes('favorite');
@@ -1060,13 +1065,12 @@
                     ${hasImage(clip) ? '' : `<div class="cf-label">${escapeHTML(clip.title)}</div>`}
                 `;
                 watchImage(clip, item);
-                if (clip.description) {
-                    item.addEventListener('mouseenter', e => showDescTip(clip.description, e));
-                    item.addEventListener('mousemove', moveDescTip);
-                    item.addEventListener('mouseleave', hideDescTip);
-                }
-                item.addEventListener('click', () => {
-                    if (i === cfIndex) { recordClick(clip.title); window.open(clip.link, '_blank', 'noopener'); }
+                item.addEventListener('mouseenter', e => showDescTip(clip.title, e));
+                item.addEventListener('mousemove', moveDescTip);
+                item.addEventListener('mouseleave', hideDescTip);
+                item.addEventListener('click', e => {
+                    e.stopPropagation();
+                    if (i === cfIndex) { hideDescTip(); openClipActions(clip, e); }
                     else setCoverIndex(i);
                 });
                 flow.appendChild(item);
@@ -1271,6 +1275,34 @@
 
         function closePlaylistPops() {
             document.querySelectorAll('.pl-pop').forEach(p => p.remove());
+            document.querySelectorAll('.clip-act-wrap').forEach(w => w.remove());
+        }
+        document.addEventListener('click', closePlaylistPops);
+
+        // Clicking the centre clip: small menu with Watch / Add to playlist
+        function openClipActions(clip, e) {
+            closePlaylistPops();
+            const wrap = document.createElement('span');
+            wrap.className = 'pl-add-wrap clip-act-wrap';
+            wrap.style.left = Math.max(120, Math.min(e.clientX, window.innerWidth - 120)) + 'px';
+            wrap.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+            wrap.addEventListener('click', ev => ev.stopPropagation());
+            const pop = document.createElement('div');
+            pop.className = 'pl-pop';
+            pop.innerHTML = `
+                <div class="pl-pop-item" data-act="watch">▶ Watch</div>
+                <div class="pl-pop-item" data-act="pl">＋ Add to playlist</div>
+                ${clip.description ? '<div class="pl-pop-item" data-act="desc">📝 Description</div>' : ''}`;
+            const descBtn = pop.querySelector('[data-act="desc"]');
+            if (descBtn) descBtn.onclick = () => {
+                pop.innerHTML = `<div class="clip-desc">${escapeHTML(clip.description)}</div>`;
+            };
+            pop.querySelector('[data-act="watch"]').onclick = () => {
+                recordClick(clip.title); window.open(clip.link, '_blank', 'noopener'); closePlaylistPops();
+            };
+            pop.querySelector('[data-act="pl"]').onclick = () => { pop.remove(); openPlaylistPop(wrap, clip.title); };
+            wrap.appendChild(pop);
+            document.body.appendChild(wrap);
         }
 
         function wireAddToPlaylist(root) {
