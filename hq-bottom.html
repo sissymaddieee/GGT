@@ -502,6 +502,9 @@
         }
         .cf-item:not(.center) .cf-label { opacity: 0; }
         .cf-label { transition: opacity 0.3s; }
+        #bmFlow .cf-item .cf-label.cf-hover { opacity: 0; }
+        #bmFlow .cf-item.center:hover .cf-label.cf-hover { opacity: 1; }
+        #bmSlider, #bmInfo { display: none !important; }
         .cf-arrow {
             position: absolute; top: 100px; z-index: 500;
             width: 32px; height: 32px; border-radius: 50%; border: none;
@@ -1652,7 +1655,7 @@
                 el.style.backgroundImage = bmCover(item);
                 el.innerHTML = `
                     <div class="cf-date">${escapeHTML(item.month.slice(0, 3))} ${escapeHTML(item.year)}</div>
-                    ${bmThumb(item) ? '' : `<div class="cf-label">${escapeHTML(item.title)}</div>`}
+                    <div class="cf-label${bmThumb(item) ? ' cf-hover' : ''}">${escapeHTML(item.title)}</div>
                 `;
                 el.addEventListener('click', () => {
                     if (i === bmIndex) openBlackmailItem(i);
@@ -1702,7 +1705,7 @@
             const info = document.getElementById('bmInfo');
             if (!flow || !info) return;
             const cur = parseFloat(getComputedStyle(document.body).getPropertyValue('--bm-size')) || 190;
-            const spare = window.innerHeight - info.getBoundingClientRect().bottom - 28;
+            const spare = window.innerHeight - flow.getBoundingClientRect().bottom - 16;
             const size = Math.round(Math.max(190, Math.min(cur + spare, flow.clientWidth * 0.7)));
             document.body.style.setProperty('--bm-size', size + 'px');
             bmScale = size / 190;
