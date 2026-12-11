@@ -520,6 +520,12 @@
         body.only-library #libraryPanel { display: flex; flex-direction: column; min-height: 0; }
         body.only-library #librarySection[style*="block"] { display: flex !important; flex-direction: column; flex: 1; min-height: 0; }
         body.only-library #clipsList { flex: 1; min-height: 0; overflow-y: auto; }
+        .lib-body { display: flex; gap: 0.5rem; align-items: stretch; }
+        .lib-body > .lib-toggle { flex-direction: column; justify-content: center; margin: 0; align-self: center; }
+        .lib-body > .lib-toggle button { flex: 0 0 auto; white-space: nowrap; text-align: left; }
+        .lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        body.only-library .lib-body { flex: 1; min-height: 0; }
+        body.only-library .lib-main { min-height: 0; }
         body.only-library .todo-list { max-height: none; overflow: visible; }
         body.only-blackmail #bmFlow .cf-item { width: var(--bm-size, 190px); height: var(--bm-size, 190px); margin-left: calc(var(--bm-size, 190px) / -2); }
         body.only-blackmail #bmFlow .cf-arrow { top: calc(var(--bm-size, 190px) / 2); }
@@ -696,11 +702,13 @@
                         <span id="clipCount">0</span> clips<span id="categoryCount" style="display: none;">0</span>
                     </div>
                     
+                    <div class="lib-body">
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Done <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                     </div>
+                    <div class="lib-main">
                     <div class="clip-search-wrap" id="clipSearchWrap">
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
                         <button type="button" id="clipMenuToggle" aria-label="Show clips">▾</button>
@@ -709,6 +717,8 @@
                     <div class="tag-filter-bar" id="tagFilterBar"></div>
 
                     <div id="clipsList" class="coverflow-wrap"></div>
+                    </div>
+                    </div>
                 </div>
                 <div id="libraryLoading" style="text-align: center; color: #FF69B4;">Loading library...</div>
             </div>
