@@ -167,6 +167,12 @@
         body.compact .cf-slider { display: none; }
         body.compact .cf-info { margin-top: 0.1rem; font-size: 0.75rem; }
         body.compact .cf-item { -webkit-box-reflect: unset; }
+        .closet-body { display: flex; align-items: center; gap: 0.5rem; }
+        .closet-body > .coverflow { flex: 1; min-width: 0; }
+        .closet-body .closet-head { margin: 0 !important; flex: 0 0 auto; }
+        .closet-body .folders { flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin: 0; }
+        body.compact .closet-body { flex: 1; min-height: 0; align-items: stretch; }
+        body.compact .closet-body .closet-head { display: flex; flex-direction: column; justify-content: center; }
     </style>
 </head>
 <body>
@@ -174,12 +180,14 @@
 
         <!-- CLOSET -->
         <div class="section">
+            <div class="closet-body">
             <div class="closet-head">
                 <div class="folders" id="folders"></div>
             </div>
             <div class="coverflow" id="closetFlow" tabindex="0">
                 <button class="cf-arrow left" id="cPrev" aria-label="Previous">‹</button>
                 <button class="cf-arrow right" id="cNext" aria-label="Next">›</button>
+            </div>
             </div>
             <input type="range" class="cf-slider" id="cSlider" min="0" max="0" value="0">
             <div class="cf-info" id="cInfo">Loading closet...</div>
