@@ -494,8 +494,7 @@
         // Rows are sheet row numbers (row 1 = header). Columns: A=0, B=1, C=2, D=3, E=4...
         const ROSES = {
             firstRow: 2,     // first row with a roses entry
-            lastRow: 111,    // last row with a roses entry
-            totalRow: 112,   // row with the overall total
+            // reads every row down to the bottom of the tab, so new rows are picked up automatically
             dateCol: 0,      // column with the date or month (A)
             amountCol: 3,    // column with the amount (D)
             typeCol: 5       // column that says "roses" (F)
@@ -516,12 +515,12 @@
 
                 // Group entries by month
                 const months = new Map();
-                for (let r = ROSES.firstRow; r <= ROSES.lastRow && r <= lines.length; r++) {
+                for (let r = ROSES.firstRow; r <= lines.length; r++) {
                     const p = parseCSVLine(lines[r - 1] || '');
                     const isRoses = (p[ROSES.typeCol] || '').toLowerCase().includes('roses');
                     const amt = toAbs(p[ROSES.amountCol]);
                     const raw = (p[ROSES.dateCol] || '').trim();
-                    if (!isRoses || !raw || !amt) continue;   // only rows marked "roses" in column F
+                    if (!isRoses || !raw || !amt || /total/i.test(raw)) continue;   // only rows marked "roses" in column F; skip total rows
                     const dt = new Date(raw);
                     let key, sort = null;
                     if (!isNaN(dt)) {
@@ -541,9 +540,8 @@
                 let run = 0;
                 const cumulative = monthly.map(v => (run += v));
 
-                // Total from row 112 (falls back to the sum of entries)
-                const totalRow = parseCSVLine(lines[ROSES.totalRow - 1] || '');
-                const total = toAbs(totalRow[ROSES.amountCol]) || run;
+                // Total = sum of every roses entry (no fixed total row, so added rows always count)
+                const total = run;
 
                 const nowKey = new Date().toLocaleString('en-US', { month: 'short', year: '2-digit' });
                 const thisMonth = months.has(nowKey) ? months.get(nowKey).sum : 0;
