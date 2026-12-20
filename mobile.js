@@ -19,7 +19,11 @@
     ['library', '📚 Library'],
     ['protocols', '📋 Protocols']
   ];
-  var DEFAULT_SECTION = 'closet';
+  var DEFAULT_SECTION = 'roses';  // phone always opens on the stats/budget tab
+  function validSection(n) { return SECTIONS.some(function (x) { return x[0] === n; }); }
+  // a link can still open another tab, e.g. hq-top.html#closet
+  var hashSection = (location.hash || '').replace('#', '');
+  var active = validSection(hashSection) ? hashSection : DEFAULT_SECTION;
 
   var css = [
     /* hidden sections are parked off-screen at full size (not display:none), so panels and charts keep their layout */
@@ -46,6 +50,12 @@
     'html.phone .roses-panel{display:flex!important;flex-direction:column!important}',
     'html.phone .roses-stats{grid-template-columns:repeat(2,1fr)!important}',
     'html.phone .roses-chart-wrap{flex:1 1 auto!important;min-height:0!important}',
+
+    /* spend budget bar: moved to the top of the stats tab on phones and made the biggest thing there */
+    'html.phone .roses-panel > .roses-budget{flex:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:.45rem!important;margin:0 0 .7rem!important;padding:.7rem .8rem .8rem!important;background:#fff0f7!important;border:3px solid #FF1493!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(255,20,147,.3)!important}',
+    'html.phone .roses-panel > .roses-budget .roses-budget-label{font-size:2rem!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;color:#FF1493!important}',
+    'html.phone .roses-panel > .roses-budget .roses-budget-track{flex:none!important;display:block!important;height:52px!important;border-radius:26px!important;border:3px solid #FF69B4!important;background:#fff!important;overflow:hidden!important;box-sizing:border-box!important}',
+    'html.phone .roses-panel > .roses-budget #personal-bar{border-radius:23px!important;color:#fff!important;font:700 1.3rem/46px Quicksand,sans-serif!important;text-align:center!important;white-space:nowrap!important}',
 
     /* protocols: one readable column, scrolls only if longer than the screen */
     'html.phone [data-section="protocols"]{overflow-y:auto!important;padding:.6rem!important}',
@@ -81,6 +91,17 @@
     setTimeout(kick, 1200);
   }
 
+  // the spend bar lives in the header line on computers, and at the top of the stats tab on phones
+  var budgetHome = null;
+  function placeBudget(phone) {
+    var budget = document.querySelector('.roses-budget');
+    var panel = document.querySelector('.roses-panel');
+    if (!budget || !panel) return;
+    if (!budgetHome) budgetHome = budget.parentNode;
+    if (phone && budget.parentNode !== panel) panel.insertBefore(budget, panel.firstChild);
+    else if (!phone && budget.parentNode !== budgetHome) budgetHome.appendChild(budget);
+  }
+
   var btn, sel;
   function apply(mode) {
     var phone = mode === 'phone';
@@ -89,9 +110,8 @@
       btn.textContent = phone ? '💻' : '📱';
       btn.title = phone ? 'Switch to computer layout' : 'Switch to phone layout';
     }
-    var saved = get(SECTION_KEY);
-    var valid = SECTIONS.some(function (x) { return x[0] === saved; });
-    var section = phone ? (valid ? saved : DEFAULT_SECTION) : 'all';
+    placeBudget(phone);
+    var section = phone ? active : 'all';
     if (sel) sel.value = section;
     showSection(section);
     refit();
@@ -121,7 +141,7 @@
       sel.appendChild(o);
     });
     sel.addEventListener('change', function () {
-      set(SECTION_KEY, sel.value);
+      active = sel.value;
       showSection(sel.value);
       refit();
     });
