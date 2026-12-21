@@ -736,7 +736,6 @@
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Clips <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
-                        <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                         <button type="button" data-mode="wardrobe">👗 Wardrobe</button>
                     </div>
                     <div class="lib-filters">
@@ -976,7 +975,6 @@
             document.getElementById('todoCount').textContent = todo;
             document.getElementById('doneCount').textContent = clips.length - todo;
 
-            document.getElementById('plCount').textContent = playlists.length;
             const isW = libMode === 'wardrobe', wf = document.getElementById('wardrobeFrame');
             if (wf) { wf.hidden = !isW; if (isW && !wf.getAttribute('src')) wf.src = wf.dataset.src; }
             document.getElementById('clipsList').classList.toggle('wd-off', isW);
@@ -988,11 +986,9 @@
             }
             document.getElementById('clipSearchWrap').style.display = albumMode() ? '' : 'none';
             document.getElementById('catSelect').style.display = albumMode() ? '' : 'none';
-            document.getElementById('tagFilterBar').style.display = libMode === 'playlists' ? 'none' : '';
+            document.getElementById('tagFilterBar').style.display = '';
 
-            if (libMode === 'playlists') {
-                renderPlaylists();
-            } else if (libMode === 'todo') {
+            if (libMode === 'todo') {
                 renderTodoList(filtered.filter(isIncomplete));
             } else {
                 // The Favorites category shows every favorite, watched or not
@@ -1087,12 +1083,10 @@
                         <div class="todo-tags">${c.tags.map(t => `<span class="tag-badge ${getTagClass(t)}">${escapeHTML(t)}</span>`).join('')}</div>
                     </div>
                     <div class="pl-actions">
-                        ${addToPlaylistHTML(c.title, true)}
                         <a href="${c.link}" class="clip-link" target="_blank" rel="noopener" data-title="${escapeHTML(c.title)}">▶ Watch</a>
                     </div>
                 </div>`).join('') + '</div>';
             list.querySelectorAll('.todo-item .clip-link').forEach(a => a.onclick = () => recordClick(a.dataset.title));
-            wireAddToPlaylist(list);
         }
 
         function renderLibrary(clipsToRender) {
@@ -1298,56 +1292,22 @@
             document.getElementById('cfInfo').innerHTML = `
                 <p class="cf-title">${escapeHTML(clip.title)}</p>
                 <div class="cf-meta">${tagsHTML}</div>
-                <a href="${clip.link}" class="clip-link" target="_blank" rel="noopener" id="cfWatch">▶ Watch</a>${addToPlaylistHTML(clip.title)}
+                <a href="${clip.link}" class="clip-link" target="_blank" rel="noopener" id="cfWatch">▶ Watch</a>
                 <div class="cf-count">${cfIndex + 1} / ${cfClips.length} · played ${stats.clicks || 0}×</div>
             `;
             document.getElementById('cfWatch').onclick = () => recordClick(clip.title);
             document.querySelectorAll('#cfInfo .hashtag').forEach(el => el.onclick = () => addHashtag(el.dataset.tag));
-            wireAddToPlaylist(document.getElementById('cfInfo'));
         }
 
-        // PLAYLISTS — saved in this browser: [{ id, name, clips: [titles] }]
-        let playlists = [];
-        let currentPlaylistId = null;
-        let plEditing = null;      // 'new' | 'rename' | null
-        let plConfirmDelete = false;
-        try { playlists = JSON.parse(localStorage.getItem('ggcPlaylists') || '[]'); } catch (e) { playlists = []; }
-        try { currentPlaylistId = localStorage.getItem('ggcCurrentPlaylist'); } catch (e) {}
-
-        function savePlaylists() {
-            try {
-                localStorage.setItem('ggcPlaylists', JSON.stringify(playlists));
-                localStorage.setItem('ggcCurrentPlaylist', currentPlaylistId || '');
-            } catch (e) {}
-        }
-
-        function createPlaylist(name) {
-            name = (name || '').trim() || 'Goon Playlist ' + (playlists.length + 1);
-            const pl = { id: 'pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, clips: [] };
-            playlists.push(pl);
-            currentPlaylistId = pl.id;
-            savePlaylists();
-            return pl;
-        }
-
-        const currentPlaylist = () => playlists.find(p => p.id === currentPlaylistId) || playlists[0] || null;
-        const clipByTitle = title => clips.find(c => c.title === title);
-
-        function addToPlaylistHTML(title, small) {
-            return `<span class="pl-add-wrap" data-title="${escapeHTML(title)}">
-                <button type="button" class="pl-add-btn" title="Add to playlist">${small ? '＋' : '＋ Playlist'}</button>
-            </span>`;
-        }
-
-        function closePlaylistPops() {
+        function closeClipActions() {
             document.querySelectorAll('.pl-pop').forEach(p => p.remove());
             document.querySelectorAll('.clip-act-wrap').forEach(w => w.remove());
         }
-        document.addEventListener('click', closePlaylistPops);
+        document.addEventListener('click', closeClipActions);
 
-        // Clicking the centre clip: small menu with Watch / Add to playlist
+        // Clicking the centre clip: small menu with Watch / Description
         function openClipActions(clip, e) {
-            closePlaylistPops();
+            closeClipActions();
             const wrap = document.createElement('span');
             wrap.className = 'pl-add-wrap clip-act-wrap';
             wrap.style.left = Math.max(120, Math.min(e.clientX, window.innerWidth - 120)) + 'px';
@@ -1357,196 +1317,16 @@
             pop.className = 'pl-pop';
             pop.innerHTML = `
                 <div class="pl-pop-item" data-act="watch">▶ Watch</div>
-                <div class="pl-pop-item" data-act="pl">＋ Add to playlist</div>
                 ${clip.description ? '<div class="pl-pop-item" data-act="desc">📝 Description</div>' : ''}`;
             const descBtn = pop.querySelector('[data-act="desc"]');
             if (descBtn) descBtn.onclick = () => {
                 pop.innerHTML = `<div class="clip-desc">${escapeHTML(clip.description)}</div>`;
             };
             pop.querySelector('[data-act="watch"]').onclick = () => {
-                recordClick(clip.title); window.open(clip.link, '_blank', 'noopener'); closePlaylistPops();
+                recordClick(clip.title); window.open(clip.link, '_blank', 'noopener'); closeClipActions();
             };
-            pop.querySelector('[data-act="pl"]').onclick = () => { pop.remove(); openPlaylistPop(wrap, clip.title); };
             wrap.appendChild(pop);
             document.body.appendChild(wrap);
-        }
-
-        function wireAddToPlaylist(root) {
-            root.querySelectorAll('.pl-add-wrap').forEach(wrap => {
-                wrap.querySelector('.pl-add-btn').onclick = e => {
-                    e.stopPropagation();
-                    const open = wrap.querySelector('.pl-pop');
-                    closePlaylistPops();
-                    if (!open) openPlaylistPop(wrap, wrap.dataset.title);
-                };
-            });
-        }
-
-        function openPlaylistPop(wrap, title) {
-            const pop = document.createElement('div');
-            pop.className = 'pl-pop';
-            pop.addEventListener('click', e => e.stopPropagation());
-            const draw = () => {
-                pop.innerHTML = `
-                    <div class="pl-pop-head">Add to playlist</div>
-                    ${playlists.length ? playlists.map(p => `
-                        <div class="pl-pop-item" data-id="${p.id}">
-                            <span class="pl-check">${p.clips.includes(title) ? '✓' : ''}</span>
-                            <span>${escapeHTML(p.name)}</span>
-                            <span style="margin-left:auto;font-size:0.7rem;color:#999;">${p.clips.length}</span>
-                        </div>`).join('') : '<div class="pl-pop-empty">No playlists yet</div>'}
-                    <div class="pl-new-row">
-                        <input type="text" placeholder="New playlist name" maxlength="60">
-                        <button type="button">Create</button>
-                    </div>`;
-                pop.querySelectorAll('.pl-pop-item').forEach(el => el.onclick = () => {
-                    const p = playlists.find(x => x.id === el.dataset.id);
-                    const at = p.clips.indexOf(title);
-                    if (at >= 0) p.clips.splice(at, 1); else p.clips.push(title);
-                    savePlaylists();
-                    document.getElementById('plCount').textContent = playlists.length;
-                    draw();
-                });
-                const input = pop.querySelector('input');
-                const make = () => {
-                    const p = createPlaylist(input.value);
-                    p.clips.push(title);
-                    savePlaylists();
-                    document.getElementById('plCount').textContent = playlists.length;
-                    draw();
-                };
-                pop.querySelector('.pl-new-row button').onclick = make;
-                input.onkeydown = e => { if (e.key === 'Enter') make(); if (e.key === 'Escape') closePlaylistPops(); };
-            };
-            draw();
-            wrap.appendChild(pop);
-        }
-
-        document.addEventListener('click', closePlaylistPops);
-
-        function renderPlaylists() {
-            const list = document.getElementById('clipsList');
-            hideDescTip();
-            // Remember scroll positions so reordering doesn't jump back to the top
-            const prevList = list.querySelector('.todo-list');
-            const keepScroll = prevList ? prevList.scrollTop : 0;
-            const keepPage = window.scrollY;
-
-            const pl = currentPlaylist();
-            if (pl) currentPlaylistId = pl.id;
-
-            let bar;
-            if (plEditing || !pl) {
-                const isRename = plEditing === 'rename' && pl;
-                bar = `<div class="pl-bar">
-                    <input type="text" id="plNameInput" maxlength="60" placeholder="Playlist name" value="${isRename ? escapeHTML(pl.name) : ''}">
-                    <button type="button" id="plSave">${isRename ? 'Save' : 'Create'}</button>
-                    ${pl ? '<button type="button" class="ghost" id="plCancel">Cancel</button>' : ''}
-                </div>`;
-            } else {
-                bar = `<div class="pl-bar">
-                    <select id="plSelect">${playlists.map(p => `<option value="${p.id}" ${p.id === pl.id ? 'selected' : ''}>${escapeHTML(p.name)} (${p.clips.length})</option>`).join('')}</select>
-                    <button type="button" class="ghost" id="plNew" title="New playlist">＋ New</button>
-                    <button type="button" class="ghost" id="plRename" title="Rename">✏️</button>
-                    <button type="button" class="${plConfirmDelete ? 'danger' : 'ghost'}" id="plDelete" title="Delete playlist">${plConfirmDelete ? 'Delete?' : '🗑️'}</button>
-                </div>`;
-            }
-
-            let body = '';
-            if (!pl) {
-                body = '<div class="cf-empty">Name your first goon playlist above 🎧<br><span style="font-size:0.8rem;color:#999;">Then add clips with ＋ Playlist under any album.</span></div>';
-            } else if (!plEditing) {
-                const items = pl.clips.map(clipByTitle).filter(Boolean);
-                body = items.length ? `
-                    <button type="button" class="clip-link pl-play-all" id="plPlay">▶ Play next: ${escapeHTML(items[0].title)}</button>
-                    <div class="todo-list">${items.map((c, i) => `
-                        <div class="todo-item" data-title="${escapeHTML(c.title)}">
-                            <span class="pl-num">${i + 1}</span>
-                            <div class="todo-info" style="flex:1;min-width:0;">
-                                <div class="todo-title">${escapeHTML(c.title)}</div>
-                                <div class="todo-tags">${c.tags.map(t => `<span class="tag-badge ${getTagClass(t)}">${escapeHTML(t)}</span>`).join('')}</div>
-                            </div>
-                            <div class="pl-actions">
-                                <button class="pl-mini" data-act="up" ${i === 0 ? 'disabled' : ''} title="Move up">↑</button>
-                                <button class="pl-mini" data-act="down" ${i === items.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
-                                <button class="pl-mini" data-act="remove" title="Remove from playlist">✕</button>
-                                <a href="${c.link}" class="clip-link" target="_blank" rel="noopener">▶</a>
-                            </div>
-                        </div>`).join('')}
-                    </div>` : '<div class="cf-empty">This playlist is empty.<br><span style="font-size:0.8rem;color:#999;">Go to 💿 Completed or 📌 Unwatched and tap ＋ Playlist on a clip.</span></div>';
-            }
-
-            const note = `<div class="pl-note">📸 Playlists only save on the device you make them on. Goddess, if you create one, please screenshot it and send it to me so I have it too 💕</div>`;
-            list.innerHTML = note + bar + body;
-            const newList = list.querySelector('.todo-list');
-            if (newList) newList.scrollTop = keepScroll;
-            window.scrollTo(0, keepPage);
-
-            const nameInput = document.getElementById('plNameInput');
-            if (nameInput) {
-                const save = () => {
-                    if (plEditing === 'rename' && pl) { pl.name = nameInput.value.trim() || pl.name; savePlaylists(); }
-                    else createPlaylist(nameInput.value);
-                    plEditing = null;
-                    filterAndRenderLibrary();
-                };
-                document.getElementById('plSave').onclick = save;
-                nameInput.onkeydown = e => { if (e.key === 'Enter') save(); if (e.key === 'Escape' && pl) { plEditing = null; renderPlaylists(); } };
-                const cancel = document.getElementById('plCancel');
-                if (cancel) cancel.onclick = () => { plEditing = null; renderPlaylists(); };
-                nameInput.focus();
-                return;
-            }
-            if (!pl) return;
-
-            document.getElementById('plSelect').onchange = e => { currentPlaylistId = e.target.value; plConfirmDelete = false; savePlaylists(); renderPlaylists(); };
-            document.getElementById('plNew').onclick = () => { plEditing = 'new'; plConfirmDelete = false; renderPlaylists(); };
-            document.getElementById('plRename').onclick = () => { plEditing = 'rename'; plConfirmDelete = false; renderPlaylists(); };
-            document.getElementById('plDelete').onclick = () => {
-                if (!plConfirmDelete) {
-                    plConfirmDelete = true;
-                    renderPlaylists();
-                    setTimeout(() => { if (plConfirmDelete) { plConfirmDelete = false; if (libMode === 'playlists') renderPlaylists(); } }, 3000);
-                    return;
-                }
-                plConfirmDelete = false;
-                playlists = playlists.filter(p => p.id !== pl.id);
-                currentPlaylistId = playlists[0]?.id || null;
-                savePlaylists();
-                filterAndRenderLibrary();
-            };
-
-            const play = document.getElementById('plPlay');
-            if (play) play.onclick = () => {
-                // Opens the next clip in order, cycling through the playlist each time you press it
-                const items = pl.clips.map(clipByTitle).filter(Boolean);
-                pl.pos = (pl.pos || 0) % items.length;
-                const c = items[pl.pos];
-                pl.pos = (pl.pos + 1) % items.length;
-                savePlaylists();
-                recordClick(c.title);
-                window.open(c.link, '_blank', 'noopener');
-            };
-            if (play) {
-                const items = pl.clips.map(clipByTitle).filter(Boolean);
-                play.textContent = '▶ Play next: ' + items[(pl.pos || 0) % items.length].title;
-            }
-
-            list.querySelectorAll('.todo-item').forEach(row => {
-                const title = row.dataset.title;
-                row.querySelector('.clip-link').onclick = () => recordClick(title);
-                row.querySelectorAll('.pl-mini').forEach(btn => btn.onclick = () => {
-                    const i = pl.clips.indexOf(title);
-                    if (btn.dataset.act === 'remove') pl.clips.splice(i, 1);
-                    else {
-                        const j = btn.dataset.act === 'up' ? i - 1 : i + 1;
-                        if (j < 0 || j >= pl.clips.length) return;
-                        [pl.clips[i], pl.clips[j]] = [pl.clips[j], pl.clips[i]];
-                    }
-                    savePlaylists();
-                    renderPlaylists();
-                });
-            });
         }
 
         function recordClick(title) {
