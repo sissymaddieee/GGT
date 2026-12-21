@@ -734,9 +734,8 @@
                     <div class="lib-body">
                     <div class="lib-side">
                     <div class="lib-toggle" id="libToggle">
-                        <button type="button" class="active" data-mode="album">💿 Done <span id="doneCount"></span></button>
+                        <button type="button" class="active" data-mode="album">💿 Clips <span id="doneCount"></span></button>
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
-                        <button type="button" data-mode="fav">⭐ Favorites <span id="favCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                         <button type="button" data-mode="wardrobe">👗 Wardrobe</button>
                     </div>
@@ -903,9 +902,9 @@
         function renderTagFilters(categoryList) {
             const sel = document.getElementById('catSelect');
             if (sel) {
-                sel.innerHTML = '<option value="all">All categories</option>';
+                sel.innerHTML = '<option value="all">All categories</option><option value="fav">⭐ Favorites</option>';
                 categoryList.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
-                sel.value = categoryList.includes(currentTagFilter) ? currentTagFilter : 'all';
+                sel.value = (currentTagFilter === 'fav' || categoryList.includes(currentTagFilter)) ? currentTagFilter : 'all';
                 sel.onchange = () => { currentTagFilter = sel.value; filterAndRenderLibrary(); };
             }
             const bar = document.getElementById('tagFilterBar');
@@ -940,8 +939,7 @@
 
         let libMode = 'album'; // 'album' = completed clips as albums, 'todo' = incomplete clips as a list
         const isIncomplete = clip => clip.notes.toLowerCase().includes('incomplete');
-        const isFav = clip => clip.notes.toLowerCase().includes('favorite');
-        const albumMode = () => libMode === 'album' || libMode === 'fav';
+        const albumMode = () => libMode === 'album';
 
         function setLibMode(mode) {
             libMode = mode;
@@ -977,7 +975,6 @@
             const todo = clips.filter(isIncomplete).length;
             document.getElementById('todoCount').textContent = todo;
             document.getElementById('doneCount').textContent = clips.length - todo;
-            document.getElementById('favCount').textContent = clips.filter(isFav).length;
 
             document.getElementById('plCount').textContent = playlists.length;
             const isW = libMode === 'wardrobe', wf = document.getElementById('wardrobeFrame');
@@ -997,11 +994,9 @@
                 renderPlaylists();
             } else if (libMode === 'todo') {
                 renderTodoList(filtered.filter(isIncomplete));
-            } else if (libMode === 'fav') {
-                renderLibrary(filtered.filter(isFav));
-                renderClipMenu();
             } else {
-                renderLibrary(filtered.filter(c => !isIncomplete(c)));
+                // The Favorites category shows every favorite, watched or not
+                renderLibrary(currentTagFilter === 'fav' ? filtered : filtered.filter(c => !isIncomplete(c)));
                 renderClipMenu();
             }
             requestAnimationFrame(fitLibrary);
