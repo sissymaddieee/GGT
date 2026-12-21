@@ -702,6 +702,10 @@
         body.only-library #coverflow .cf-arrow { top: calc(var(--lib-size, 190px) / 2 - 10px); }
         #wardrobeFrame { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 10px; }
         #wardrobeFrame[hidden] { display: none; }
+        .lib-side .lib-filters { order: 1; display: flex; gap: 0.4rem; align-items: center; }
+        .lib-filters .clip-search-wrap { flex: 1; min-width: 0; margin: 0; }
+        .cat-select { flex: 0 1 42%; min-width: 0; height: 2.05rem; border: 2px solid #FF69B4; border-radius: 999px; background: #fff; color: #d6408e; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 0 0.7rem; cursor: pointer; }
+        .cat-select:focus-visible { outline: 2px solid #FF1493; outline-offset: 2px; }
     </style>
 </head>
 <body>
@@ -736,10 +740,13 @@
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
                         <button type="button" data-mode="wardrobe">👗 Wardrobe</button>
                     </div>
+                    <div class="lib-filters">
                     <div class="clip-search-wrap" id="clipSearchWrap">
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
                         <button type="button" id="clipMenuToggle" aria-label="Show clips">▾</button>
                         <div class="clip-menu" id="clipMenu" role="listbox"></div>
+                    </div>
+                    <select id="catSelect" class="cat-select" aria-label="Category"><option value="all">All categories</option></select>
                     </div>
                     </div>
                     <div class="lib-main">
@@ -894,6 +901,13 @@
         let currentTagFilter = 'all';
 
         function renderTagFilters(categoryList) {
+            const sel = document.getElementById('catSelect');
+            if (sel) {
+                sel.innerHTML = '<option value="all">All categories</option>';
+                categoryList.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+                sel.value = categoryList.includes(currentTagFilter) ? currentTagFilter : 'all';
+                sel.onchange = () => { currentTagFilter = sel.value; filterAndRenderLibrary(); };
+            }
             const bar = document.getElementById('tagFilterBar');
             const buttons = [{ tag: 'all', label: 'All', color: '' }, { tag: 'fav', label: '⭐ Favorites', color: '' }]
                 .concat(categoryList.map(t => ({ tag: t, label: t, color: getTagClass(t) })));
@@ -971,10 +985,12 @@
             document.getElementById('clipsList').classList.toggle('wd-off', isW);
             if (isW) {
                 document.getElementById('clipSearchWrap').style.display = 'none';
+                document.getElementById('catSelect').style.display = 'none';
                 document.getElementById('tagFilterBar').style.display = 'none';
                 return;
             }
             document.getElementById('clipSearchWrap').style.display = albumMode() ? '' : 'none';
+            document.getElementById('catSelect').style.display = albumMode() ? '' : 'none';
             document.getElementById('tagFilterBar').style.display = libMode === 'playlists' ? 'none' : '';
 
             if (libMode === 'playlists') {
