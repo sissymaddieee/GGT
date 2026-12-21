@@ -13,7 +13,6 @@
   function current() { return get(LAYOUT_KEY) || (realPhone ? 'phone' : 'computer'); }
 
   var SECTIONS = [
-    ['closet', '👗 Closet'],
     ['roses', '📊 Whore Stats'],
     ['blackmail', '🖼️ Blackmail'],
     ['library', '📚 Library'],

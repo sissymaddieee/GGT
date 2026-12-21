@@ -680,6 +680,28 @@
         .pl-mini:hover { background: var(--hot-pink); color: white; }
         .pl-mini:disabled { opacity: 0.35; cursor: default; background: #ffe8f3; color: var(--hot-pink); }
         .pl-play-all { width: 100%; margin-bottom: 0.5rem; padding: 0.5rem; font-size: 0.9rem; }
+        /* ===== Library, cleaner layout: tabs across the top, search under them, covers fill the rest ===== */
+        .lib-body { flex-direction: column; gap: 0.5rem; }
+        .lib-side { width: auto; flex: none; gap: 0.45rem; justify-content: flex-start; }
+        .lib-side .lib-toggle { order: 0; flex-direction: row; flex-wrap: nowrap; margin: 0; padding: 3px; border-radius: 999px; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+        .lib-side .lib-toggle::-webkit-scrollbar { display: none; }
+        .lib-side .lib-toggle button { flex: 1 0 auto; text-align: center; border-radius: 999px; padding: 0.35rem 0.6rem; font-size: 0.78rem; white-space: nowrap; }
+        @media (max-width: 560px) { .lib-side .lib-toggle button { padding: 0.32rem 0.35rem; font-size: 0.72rem; } .lib-side .lib-toggle button span { display: none; } }
+        .lib-side .lib-toggle span { margin-left: 0.15rem; }
+        .lib-side .clip-search-wrap { order: 1; }
+        .lib-side .clip-search-wrap input { border-radius: 999px; padding: 0.4rem 2.2rem 0.4rem 0.9rem; font-family: 'Quicksand', sans-serif; font-size: 0.85rem; }
+        .lib-side .clip-search-wrap.open input { border-radius: 14px 14px 0 0; }
+        .lib-side .clip-menu { width: 100%; }
+        .lib-main { justify-content: center; }
+        body.only-library .lib-main { flex: 1; }
+        body.only-library #clipsList { display: flex !important; flex-direction: column; justify-content: center; overflow: hidden; }
+        body.only-library #clipsList.wd-off, #clipsList.coverflow-wrap.wd-off { display: none !important; }
+        body.only-library #coverflow { height: calc(var(--lib-size, 190px) + 36px); }
+        body.only-library #coverflow .cf-item { top: 6px; width: var(--lib-size, 190px); height: var(--lib-size, 190px); margin-left: calc(var(--lib-size, 190px) / -2); border-radius: 10px; }
+        body.only-library #coverflow .cf-item .cf-label { font-size: 0.85rem; padding: 0.6rem 0.7rem; border-radius: 0 0 10px 10px; }
+        body.only-library #coverflow .cf-arrow { top: calc(var(--lib-size, 190px) / 2 - 10px); }
+        #wardrobeFrame { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 10px; }
+        #wardrobeFrame[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -712,6 +734,7 @@
                         <button type="button" data-mode="todo">📌 Unwatched <span id="todoCount"></span></button>
                         <button type="button" data-mode="fav">⭐ Favorites <span id="favCount"></span></button>
                         <button type="button" data-mode="playlists">🎧 Playlists <span id="plCount"></span></button>
+                        <button type="button" data-mode="wardrobe">👗 Wardrobe</button>
                     </div>
                     <div class="clip-search-wrap" id="clipSearchWrap">
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
@@ -723,6 +746,7 @@
                     <div class="tag-filter-bar" id="tagFilterBar"></div>
 
                     <div id="clipsList" class="coverflow-wrap"></div>
+                    <iframe id="wardrobeFrame" hidden scrolling="no" title="Wardrobe" data-src="hq-wardrobe.html?embed=1"></iframe>
                     </div>
                     </div>
                 </div>
@@ -833,7 +857,7 @@
                 document.getElementById('clipSearch').addEventListener('input', filterAndRenderLibrary);
                 setupClipMenu();
                 document.querySelectorAll('#libToggle button').forEach(b => b.onclick = () => setLibMode(b.dataset.mode));
-                setLibMode('todo');   // default view: Unwatched
+                setLibMode('album');   // default view: Done
 
                 renderTagFilters([...categories].sort((a, b) => a.localeCompare(b)));
                 
@@ -942,6 +966,14 @@
             document.getElementById('favCount').textContent = clips.filter(isFav).length;
 
             document.getElementById('plCount').textContent = playlists.length;
+            const isW = libMode === 'wardrobe', wf = document.getElementById('wardrobeFrame');
+            if (wf) { wf.hidden = !isW; if (isW && !wf.getAttribute('src')) wf.src = wf.dataset.src; }
+            document.getElementById('clipsList').classList.toggle('wd-off', isW);
+            if (isW) {
+                document.getElementById('clipSearchWrap').style.display = 'none';
+                document.getElementById('tagFilterBar').style.display = 'none';
+                return;
+            }
             document.getElementById('clipSearchWrap').style.display = albumMode() ? '' : 'none';
             document.getElementById('tagFilterBar').style.display = libMode === 'playlists' ? 'none' : '';
 
@@ -956,6 +988,7 @@
                 renderLibrary(filtered.filter(c => !isIncomplete(c)));
                 renderClipMenu();
             }
+            requestAnimationFrame(fitLibrary);
         }
 
         function addHashtag(tag) {
@@ -1239,7 +1272,7 @@
         }
 
         function layoutCoverflow() {
-            positionFlowItems(document.querySelectorAll('#coverflow .cf-item'), cfIndex);
+            positionFlowItems(document.querySelectorAll('#coverflow .cf-item'), cfIndex, libScale);
 
             const slider = document.getElementById('cfSlider');
             if (slider) slider.value = cfIndex;
@@ -1750,6 +1783,21 @@
 
             layoutBlackmail();
         }
+
+        // grow the library covers to fill the panel (library embedded alone)
+        let libScale = 1;
+        function fitLibrary() {
+            if (!document.body.classList.contains('only-library')) return;
+            const main = document.querySelector('.lib-main');
+            if (!main || !main.clientHeight) return;
+            const tags = document.getElementById('tagFilterBar');
+            const th = tags && tags.offsetParent ? tags.offsetHeight : 0;
+            const size = Math.round(Math.max(130, Math.min(main.clientHeight - th - 44, main.clientWidth * 0.56, 380)));
+            document.body.style.setProperty('--lib-size', size + 'px');
+            libScale = size / 190;
+            positionFlowItems(document.querySelectorAll('#coverflow .cf-item'), cfIndex, libScale);
+        }
+        window.addEventListener('resize', () => { clearTimeout(window._libFit); window._libFit = setTimeout(fitLibrary, 120); });
 
         // grow the blackmail cover to use the free space in the panel
         let bmScale = 1;

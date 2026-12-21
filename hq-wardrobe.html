@@ -174,7 +174,14 @@
         .closet-body .folders { flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin: 0; }
         body.compact .closet-body { flex: 1; min-height: 0; align-items: stretch; }
         body.compact .closet-body .closet-head { display: flex; flex-direction: column; justify-content: center; }
+        /* shown inside the Library panel (hq-wardrobe.html?embed): no card of its own */
+        html.embed, html.embed body { height: 100%; min-height: 0; background: transparent; padding: 0; overflow: hidden; }
+        html.embed body::before, html.embed body::after { display: none; }
+        html.embed .container { height: 100%; }
+        html.embed #cSlider { display: none; }
+        html.embed .section { height: 100%; border: 0; box-shadow: none; background: transparent; padding: 0.2rem 0; margin: 0; display: flex; flex-direction: column; justify-content: center; }
     </style>
+    <script>if (/embed/.test(location.search)) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
     <div class="container">
