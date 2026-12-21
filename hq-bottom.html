@@ -857,7 +857,7 @@
                 document.getElementById('clipSearch').addEventListener('input', filterAndRenderLibrary);
                 setupClipMenu();
                 document.querySelectorAll('#libToggle button').forEach(b => b.onclick = () => setLibMode(b.dataset.mode));
-                setLibMode('album');   // default view: Done
+                setLibMode('wardrobe');   // default view: Wardrobe
 
                 renderTagFilters([...categories].sort((a, b) => a.localeCompare(b)));
                 
