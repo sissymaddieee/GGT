@@ -859,7 +859,7 @@
                                 categories.add(tag2);
                             }
                             
-                            clips.push({ title, link, tags, notes, image, description });
+                            clips.push({ title, link, tags, notes, image, description, row: idx });
                             if (!clipStats[title]) {
                                 clipStats[title] = { clicks: 0, favorite: false, incomplete: false };
                             }
@@ -1001,7 +1001,7 @@
                 return matchesText && matchesTags && matchesTagFilter(clip);
             });
 
-            filtered.sort((a, b) => a.title.localeCompare(b.title));
+            filtered.sort((a, b) => b.row - a.row);   // newest first: lowest spreadsheet row on top
 
             document.getElementById('doneCount').textContent = clips.length;
 
