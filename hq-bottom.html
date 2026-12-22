@@ -896,7 +896,7 @@
         }
 
         // Quick category buttons: tap one to show only that category, tap it again (or All) to clear
-        let currentTagFilter = 'all';
+        let currentTagFilter = 'fav';   // default view: Favorites
 
         function renderTagFilters(categoryList) {
             const sel = document.getElementById('catSelect');
@@ -928,7 +928,7 @@
 
         function matchesTagFilter(clip) {
             if (currentTagFilter === 'all') return true;
-            if (currentTagFilter === 'fav') return clip.notes.toLowerCase().includes('favorite');
+            if (currentTagFilter === 'fav') return libMode === 'todo' || clip.notes.toLowerCase().includes('favorite');
             return clip.tags.includes(currentTagFilter);
         }
 
