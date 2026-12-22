@@ -135,10 +135,10 @@
         .compact-row .stat-card { padding: 0.2rem 0.4rem; margin-bottom: 0.2rem; }
         .compact-row .stat-label { font-size: 0.6rem; }
         .compact-row .stat-value { font-size: 0.85rem; }
-        .Protocols-cols { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 1.2rem; }
+        .Protocols-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
         .Protocols-cols > ul { display: contents; }
         .Protocols-cols li { break-inside: avoid; }
-        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: 1.08rem !important; line-height: 1.4 !important; }
+        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: 1.05rem !important; line-height: 1.35 !important; }
         .compact-row .Protocols-cols strong { font-size: 1.2rem !important; }
         .compact-row [data-section="protocols"] .section-title { font-size: 1.3rem !important; }
         .compact-row .Protocols-cols > ul > li { margin-bottom: 0.3rem !important; }
@@ -182,15 +182,18 @@
         .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
         .roses-head > .roses-toggle { margin-left: auto; }
         .roses-toggle { flex-direction: column; }
-        .top-row {
-            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem;
-            flex: 1; min-height: 0; margin-bottom: 0.4rem;
+        /* sidebar width: change 23% to taste. Row heights: change 44fr / 56fr to taste */
+        .dash-grid {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(210px, 23%);
+            grid-template-rows: minmax(0, 44fr) minmax(0, 56fr); gap: 0.5rem;
+            flex: 1; min-height: 0; margin-bottom: 0.2rem;
         }
-        .top-row > .panel, .compact-row > .panel { min-height: 0; display: flex; }
-        .top-row iframe, .compact-row iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
-        .compact-row { margin-bottom: 0.2rem; flex: 0 0 56%; min-height: 0; }  /* bottom row height: change 56% to taste */
+        .dash-grid > [data-section="library"] { grid-column: 1 / 3; grid-row: 2; }
+        .dash-grid > [data-section="protocols"] { grid-column: 3; grid-row: 1 / 3; }
+        .dash-grid > .panel { min-height: 0; display: flex; }
+        .dash-grid iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
         .compact-row > [data-section="protocols"] { height: 100%; box-sizing: border-box; overflow-y: auto; margin: 0; display: flex; flex-direction: column; justify-content: safe center; }
-        .compact-row .Protocols-cols { row-gap: 0.6rem; }
+        .compact-row .Protocols-cols { row-gap: 0.8rem; }
         .header { margin-bottom: 0; }
 
         /* column 1: closet (natural height) + roses panel (fills the rest) */
@@ -243,8 +246,8 @@
             </span>
         </div>
 
-        <!-- ROW 1: STATS | BLACKMAIL -->
-        <div class="top-row">
+        <!-- STATS | BLACKMAIL on top, LIBRARY under them, PROTOCOLS as a full-height sidebar on the right -->
+        <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
                     <div class="roses-head">
@@ -263,11 +266,7 @@
             <div class="col-stack">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
             </div>
-        </div>
-
-        <!-- ROW 2: LIBRARY | PROTOCOLS (wardrobe lives inside the Library panel) -->
-        <div class="row compact-row" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0.5rem;">
-            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=8#library"></iframe></div>
+            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=9#library"></iframe></div>
                 <!-- Protocols (COMPACT) -->
                 <div class="section" data-section="protocols" style="padding: 0.3rem;">
                     <div class="Protocols-cols">
@@ -373,7 +372,7 @@
                 }
             } catch (e) {}
         }
-        const panels = [...document.querySelectorAll('.top-row iframe, .compact-row iframe')];
+        const panels = [...document.querySelectorAll('.dash-grid iframe')];
         panels.forEach(f => {
             f.addEventListener('load', () => {
                 fitPanel(f);
