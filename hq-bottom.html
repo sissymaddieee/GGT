@@ -694,17 +694,34 @@
         .lib-side .clip-menu { width: 100%; }
         .lib-main { justify-content: center; }
         body.only-library .lib-main { flex: 1; }
-        body.only-library #clipsList { display: flex !important; flex-direction: column; justify-content: center; overflow: hidden; }
+        body.only-library #clipsList { display: block !important; overflow-y: auto; overscroll-behavior: contain; padding: 3px 6px 3px 3px; scrollbar-width: thin; scrollbar-color: #FF69B4 #ffe8f3; }
         body.only-library #clipsList.wd-off, #clipsList.coverflow-wrap.wd-off { display: none !important; }
-        body.only-library #coverflow { height: calc(var(--lib-size, 190px) + 36px); }
-        body.only-library #coverflow .cf-item { top: 6px; width: var(--lib-size, 190px); height: var(--lib-size, 190px); margin-left: calc(var(--lib-size, 190px) / -2); border-radius: 10px; }
-        body.only-library #coverflow .cf-item .cf-label { font-size: 0.85rem; padding: 0.6rem 0.7rem; border-radius: 0 0 10px 10px; }
-        body.only-library #coverflow .cf-arrow { top: calc(var(--lib-size, 190px) / 2 - 10px); }
         #wardrobeFrame { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 10px; }
         #wardrobeFrame[hidden] { display: none; }
         .lib-side .lib-filters { order: 1; display: flex; gap: 0.4rem; align-items: center; }
         .lib-filters .clip-search-wrap { flex: 1; min-width: 0; margin: 0; }
         .cat-select { flex: 0 1 42%; min-width: 0; height: 2.05rem; border: 2px solid #FF69B4; border-radius: 999px; background: #fff; color: #d6408e; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 0 0.7rem; cursor: pointer; }
+        /* clip grid */
+        body.only-library #libraryPanel { padding: 0.6rem 0.7rem; }
+        .lib-side { flex-direction: row; flex-wrap: wrap; align-items: center; }
+        .lib-side .lib-toggle { flex: 0 1 auto; }
+        .lib-side .lib-toggle button { font-size: 0.9rem; padding: 0.4rem 0.75rem; color: #d6408e; }
+        .lib-side .lib-toggle button.active { background: #d6408e; color: #fff; }
+        .lib-side .lib-toggle span { opacity: 1; }
+        .lib-side .lib-filters { flex: 1 1 260px; min-width: 0; }
+        .lib-side .clip-search-wrap input { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
+        .clip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem; }
+        .clip-cell { position: relative; min-width: 0; }
+        .clip-open { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
+        .clip-open:focus-visible { outline: 3px solid #FF1493; outline-offset: 2px; }
+        .clip-cover { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; border: 2px solid #ffd0e6; background-size: cover; background-position: center; transition: border-color 0.15s, box-shadow 0.15s; }
+        .clip-open:hover .clip-cover { border-color: #FF1493; box-shadow: 0 4px 12px rgba(255, 20, 147, 0.35); }
+        .clip-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; background: rgba(214, 64, 142, 0.92); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; }
+        .clip-open:hover .clip-play { opacity: 1; }
+        .clip-name { margin-top: 0.3rem; font-weight: 700; font-size: 0.92rem; line-height: 1.25; color: #333; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .clip-info-btn { position: absolute; top: 7px; left: 7px; width: 26px; height: 26px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: #d6408e; font: italic 700 0.95rem Georgia, serif; cursor: pointer; }
+        .cat-select { flex: 0 0 172px; height: 2.2rem; font-size: 0.88rem; }
+        @media (max-width: 560px) { .lib-side .lib-toggle { flex: 1 1 100%; } .clip-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } .lib-side .lib-toggle button { padding: 0.4rem; font-size: 0.85rem; } }
         .cat-select:focus-visible { outline: 2px solid #FF1493; outline-offset: 2px; }
     </style>
 </head>
@@ -740,9 +757,7 @@
                     </div>
                     <div class="lib-filters">
                     <div class="clip-search-wrap" id="clipSearchWrap">
-                        <input type="text" id="clipSearch" autocomplete="off" placeholder="Search…">
-                        <button type="button" id="clipMenuToggle" aria-label="Show clips">▾</button>
-                        <div class="clip-menu" id="clipMenu" role="listbox"></div>
+                        <input type="text" id="clipSearch" autocomplete="off" placeholder="🔍 Search clips…">
                     </div>
                     <select id="catSelect" class="cat-select" aria-label="Category"><option value="all">All categories</option></select>
                     </div>
@@ -860,7 +875,6 @@
                 document.getElementById('categoryCount').textContent = categories.size;
                 
                 document.getElementById('clipSearch').addEventListener('input', filterAndRenderLibrary);
-                setupClipMenu();
                 document.querySelectorAll('#libToggle button').forEach(b => b.onclick = () => setLibMode(b.dataset.mode));
                 setLibMode('album');   // default view: Clips
 
@@ -904,6 +918,7 @@
                 sel.innerHTML = '<option value="all">All categories</option><option value="fav">⭐ Favorites</option>';
                 categoryList.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
                 sel.value = (currentTagFilter === 'fav' || categoryList.includes(currentTagFilter)) ? currentTagFilter : 'all';
+                updateCategoryCounts();
                 sel.onchange = () => { currentTagFilter = sel.value; filterAndRenderLibrary(); };
             }
             const bar = document.getElementById('tagFilterBar');
@@ -928,8 +943,19 @@
 
         function matchesTagFilter(clip) {
             if (currentTagFilter === 'all') return true;
-            if (currentTagFilter === 'fav') return libMode === 'todo' || clip.notes.toLowerCase().includes('favorite');
+            if (currentTagFilter === 'fav') return clip.notes.toLowerCase().includes('favorite');
             return clip.tags.includes(currentTagFilter);
+        }
+
+        // Show how many clips each category holds in the current tab
+        function updateCategoryCounts() {
+            const inTab = c => libMode === 'todo' ? isIncomplete(c) : !isIncomplete(c);
+            [...document.getElementById('catSelect').options].forEach(o => {
+                if (!o.dataset.label) o.dataset.label = o.textContent;
+                const n = o.value === 'fav' ? clips.filter(c => c.notes.toLowerCase().includes('favorite') && (libMode !== 'todo' || isIncomplete(c))).length
+                    : clips.filter(c => inTab(c) && (o.value === 'all' || c.tags.includes(o.value))).length;
+                o.textContent = `${o.dataset.label} (${n})`;
+            });
         }
 
         function tagSlug(tag) {
@@ -941,15 +967,17 @@
         const albumMode = () => libMode === 'album';
 
         function setLibMode(mode) {
+            if (mode !== libMode && mode !== 'wardrobe') {
+                currentTagFilter = mode === 'todo' ? 'all' : 'fav';
+                document.getElementById('catSelect').value = currentTagFilter;
+            }
             libMode = mode;
             document.querySelectorAll('#libToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-            closeClipMenu();
-            document.getElementById('clipMenuToggle').style.display = albumMode() ? '' : 'none';
             filterAndRenderLibrary();
         }
 
         function filterAndRenderLibrary() {
-            const query = libMode === 'todo' ? '' : document.getElementById('clipSearch').value.toLowerCase().trim();
+            const query = document.getElementById('clipSearch').value.toLowerCase().trim();
             const words = query.split(/\s+/).filter(Boolean);
             const hashtags = words.filter(w => w.startsWith('#') && w.length > 1).map(w => w.slice(1).replace(/[^a-z0-9]/g, ''));
             const text = words.filter(w => !w.startsWith('#')).join(' ');
@@ -984,8 +1012,9 @@
                 document.getElementById('tagFilterBar').style.display = 'none';
                 return;
             }
-            document.getElementById('clipSearchWrap').style.display = albumMode() ? '' : 'none';
-            document.getElementById('catSelect').style.display = albumMode() ? '' : 'none';
+            document.getElementById('clipSearchWrap').style.display = '';
+            document.getElementById('catSelect').style.display = '';
+            updateCategoryCounts();
             document.getElementById('tagFilterBar').style.display = '';
 
             if (libMode === 'todo') {
@@ -993,16 +1022,7 @@
             } else {
                 // The Favorites category shows every favorite, watched or not
                 renderLibrary(currentTagFilter === 'fav' ? filtered : filtered.filter(c => !isIncomplete(c)));
-                renderClipMenu();
             }
-            requestAnimationFrame(fitLibrary);
-        }
-
-        function addHashtag(tag) {
-            const box = document.getElementById('clipSearch');
-            const h = '#' + tag;
-            if (!box.value.toLowerCase().split(/\s+/).includes(h)) box.value = (box.value.trim() + ' ' + h).trim();
-            filterAndRenderLibrary();
         }
 
         const TAG_DOTS = {
@@ -1038,9 +1058,6 @@
             return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        let cfIndex = 0;
-        let cfClips = [];
-
         // Images that failed to load (expired or blocked links) — remembered so re-renders skip them
         const brokenImages = new Set();
 
@@ -1060,12 +1077,6 @@
             probe.onerror = () => {
                 brokenImages.add(clip.image);
                 item.style.backgroundImage = generatedCover(clip);
-                if (!item.querySelector('.cf-label')) {
-                    const label = document.createElement('div');
-                    label.className = 'cf-label';
-                    label.textContent = clip.title;
-                    item.appendChild(label);
-                }
             };
             probe.src = clip.image;
         }
@@ -1073,7 +1084,7 @@
         function renderTodoList(items) {
             const list = document.getElementById('clipsList');
             if (!items.length) {
-                list.innerHTML = '<div class="cf-empty">Nothing incomplete 🎉</div>';
+                list.innerHTML = clips.some(isIncomplete) ? '<div class="cf-empty">No unwatched clips match.</div>' : '<div class="cf-empty">Nothing unwatched 🎉</div>';
                 return;
             }
             list.innerHTML = '<div class="todo-list">' + items.map(c => `
@@ -1089,175 +1100,40 @@
             list.querySelectorAll('.todo-item .clip-link').forEach(a => a.onclick = () => recordClick(a.dataset.title));
         }
 
-        function renderLibrary(clipsToRender) {
+        // Clips as a scrolling grid: tap a cover to watch, tap the i for its description
+        function renderLibrary(items) {
             const list = document.getElementById('clipsList');
-            hideDescTip();
-            const prevTitle = cfClips[cfIndex]?.title;
-            cfClips = clipsToRender;
-            const keep = cfClips.findIndex(c => c.title === prevTitle);
-            cfIndex = keep >= 0 ? keep : 0;
-
-            if (!cfClips.length) {
+            if (!items.length) {
                 list.innerHTML = '<div class="cf-empty">No clips match.</div>';
                 return;
             }
-
-            list.innerHTML = `
-                <div class="coverflow" id="coverflow" tabindex="0">
-                    <button class="cf-arrow left" id="cfPrev" aria-label="Previous">‹</button>
-                    <button class="cf-arrow right" id="cfNext" aria-label="Next">›</button>
-                </div>
-                <input type="range" class="cf-slider" id="cfSlider" min="0" max="${cfClips.length - 1}" value="${cfIndex}">
-                <div class="cf-info" id="cfInfo"></div>
-            `;
-
-            const flow = document.getElementById('coverflow');
-            cfClips.forEach((clip, i) => {
+            list.innerHTML = '<div class="clip-grid"></div>';
+            const grid = list.firstChild;
+            items.forEach(clip => {
                 const notes = clip.notes.toLowerCase();
-                const item = document.createElement('div');
-                item.className = 'cf-item';
-                item.style.backgroundImage = coverStyle(clip);
-                item.innerHTML = `
-                    <div class="tile-flags">
-                        ${notes.includes('favorite') ? '<span class="tile-flag">❤️</span>' : ''}
-                        ${notes.includes('incomplete') ? '<span class="tile-flag">📌</span>' : ''}
-                    </div>
-                    ${hasImage(clip) ? '' : `<div class="cf-label">${escapeHTML(clip.title)}</div>`}
-                `;
-                watchImage(clip, item);
-                item.addEventListener('mouseenter', e => showDescTip(clip.title, e));
-                item.addEventListener('mousemove', moveDescTip);
-                item.addEventListener('mouseleave', hideDescTip);
-                item.addEventListener('click', e => {
-                    e.stopPropagation();
-                    if (i === cfIndex) { hideDescTip(); openClipActions(clip, e); }
-                    else setCoverIndex(i);
-                });
-                flow.appendChild(item);
+                const cell = document.createElement('div');
+                cell.className = 'clip-cell';
+                cell.innerHTML = `
+                    <a class="clip-open" title="${escapeHTML(clip.title)}" href="${escapeHTML(clip.link)}" target="_blank" rel="noopener">
+                        <div class="clip-cover">
+                            <div class="tile-flags">
+                                ${notes.includes('favorite') ? '<span class="tile-flag">❤️</span>' : ''}
+                                ${notes.includes('incomplete') ? '<span class="tile-flag">📌</span>' : ''}
+                            </div>
+                            <span class="clip-play" aria-hidden="true">▶</span>
+                        </div>
+                        <div class="clip-name">${escapeHTML(clip.title)}</div>
+                    </a>
+                    ${clip.description ? '<button type="button" class="clip-info-btn" aria-label="Description">i</button>' : ''}`;
+                const cover = cell.querySelector('.clip-cover');
+                cover.style.backgroundImage = coverStyle(clip);
+                watchImage(clip, cover);
+                cell.querySelector('.clip-open').onclick = () => recordClick(clip.title);
+                const info = cell.querySelector('.clip-info-btn');
+                if (info) info.onclick = e => { e.stopPropagation(); openClipDescription(clip, e); };
+                grid.appendChild(cell);
             });
-
-            document.getElementById('cfPrev').onclick = () => setCoverIndex(cfIndex - 1);
-            document.getElementById('cfNext').onclick = () => setCoverIndex(cfIndex + 1);
-            document.getElementById('cfSlider').oninput = e => setCoverIndex(+e.target.value);
-
-            flow.addEventListener('keydown', e => {
-                if (e.key === 'ArrowLeft') { setCoverIndex(cfIndex - 1); e.preventDefault(); }
-                if (e.key === 'ArrowRight') { setCoverIndex(cfIndex + 1); e.preventDefault(); }
-                if (e.key === 'Enter') flow.querySelector('.cf-item.center')?.click();
-            });
-
-            let wheelLock = false;
-            flow.addEventListener('wheel', e => {
-                const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-                if (Math.abs(d) < 4) return;
-                e.preventDefault();
-                if (wheelLock) return;
-                wheelLock = true;
-                setCoverIndex(cfIndex + (d > 0 ? 1 : -1));
-                setTimeout(() => wheelLock = false, 140);
-            }, { passive: false });
-
-            let startX = null;
-            flow.addEventListener('pointerdown', e => { startX = e.clientX; });
-            flow.addEventListener('pointerup', e => {
-                if (startX === null) return;
-                const dx = e.clientX - startX;
-                if (Math.abs(dx) > 30) setCoverIndex(cfIndex - Math.round(dx / 60));
-                startX = null;
-            });
-
-            layoutCoverflow();
-        }
-
-        // Spins the cover flow to a clip; clears the search first if it's hidden by it
-        function jumpToClip(title) {
-            if (!cfClips.some(c => c.title === title)) {
-                document.getElementById('clipSearch').value = '';
-                filterAndRenderLibrary();
-            }
-            const i = cfClips.findIndex(c => c.title === title);
-            if (i >= 0) { setCoverIndex(i); document.getElementById('coverflow').focus(); }
-        }
-
-        // SEARCH DROPDOWN: lists only the clips matching the search; picking one spins the albums to it
-        let menuActive = -1;
-
-        function renderClipMenu() {
-            const menu = document.getElementById('clipMenu');
-            if (!menu) return;
-            if (!cfClips.length) {
-                menu.innerHTML = '<div class="clip-menu-empty">No clips match.</div>';
-                menuActive = -1;
-                return;
-            }
-            menu.innerHTML = cfClips.map((c, i) => `
-                <div class="clip-menu-item ${i === menuActive ? 'active' : ''}" role="option" data-i="${i}">
-                    <span class="clip-menu-title">${escapeHTML(c.title)}</span>
-                    <span class="clip-menu-tags">${c.tags.map(t => `<span class="tag-badge ${getTagClass(t)}">${escapeHTML(t)}</span>`).join('')}</span>
-                </div>`).join('');
-            menu.querySelectorAll('.clip-menu-item').forEach(el => {
-                el.addEventListener('mousedown', e => {
-                    e.preventDefault();
-                    pickFromMenu(+el.dataset.i);
-                });
-            });
-        }
-
-        function openClipMenu() {
-            if (!albumMode()) return;
-            menuActive = -1;
-            renderClipMenu();
-            document.getElementById('clipSearchWrap').classList.add('open');
-        }
-
-        function closeClipMenu() {
-            document.getElementById('clipSearchWrap').classList.remove('open');
-            menuActive = -1;
-        }
-
-        function pickFromMenu(i) {
-            if (i < 0 || i >= cfClips.length) return;
-            setCoverIndex(i);
-            closeClipMenu();
-            document.getElementById('clipSearch').blur();
-        }
-
-        function setupClipMenu() {
-            const input = document.getElementById('clipSearch');
-            const wrap = document.getElementById('clipSearchWrap');
-            input.addEventListener('focus', openClipMenu);
-            input.addEventListener('input', () => { if (!wrap.classList.contains('open')) openClipMenu(); });
-            input.addEventListener('blur', () => setTimeout(closeClipMenu, 120));
-            document.getElementById('clipMenuToggle').addEventListener('mousedown', e => {
-                e.preventDefault();
-                if (wrap.classList.contains('open')) { closeClipMenu(); input.blur(); }
-                else { input.focus(); }
-            });
-            input.addEventListener('keydown', e => {
-                if (!albumMode()) return;
-                if (!wrap.classList.contains('open')) openClipMenu();
-                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    const n = cfClips.length;
-                    if (!n) return;
-                    menuActive = e.key === 'ArrowDown' ? (menuActive + 1) % n : (menuActive - 1 + n) % n;
-                    renderClipMenu();
-                    document.querySelector('#clipMenu .clip-menu-item.active')?.scrollIntoView({ block: 'nearest' });
-                } else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    pickFromMenu(menuActive >= 0 ? menuActive : 0);
-                } else if (e.key === 'Escape') {
-                    closeClipMenu();
-                    input.blur();
-                }
-            });
-        }
-
-        function setCoverIndex(i) {
-            const n = Math.max(0, Math.min(cfClips.length - 1, i));
-            if (n === cfIndex) return;
-            cfIndex = n;
-            layoutCoverflow();
+            list.scrollTop = 0;
         }
 
         function positionFlowItems(items, center, scale = 1) {
@@ -1276,56 +1152,20 @@
             });
         }
 
-        function layoutCoverflow() {
-            positionFlowItems(document.querySelectorAll('#coverflow .cf-item'), cfIndex, libScale);
-
-            const slider = document.getElementById('cfSlider');
-            if (slider) slider.value = cfIndex;
-
-            const clip = cfClips[cfIndex];
-            const stats = clipStats[clip.title] || { clicks: 0 };
-            const notesL = clip.notes.toLowerCase();
-            const allTags = clip.tags.map(t => ({ slug: tagSlug(t), cls: getTagClass(t) }));
-            if (notesL.includes('favorite')) allTags.push({ slug: 'favorite', cls: 'other' });
-            if (notesL.includes('incomplete')) allTags.push({ slug: 'incomplete', cls: 'other' });
-            const tagsHTML = allTags.map(t => `<span class="tag-badge hashtag ${t.cls}" data-tag="${t.slug}">#${t.slug}</span>`).join('');
-            document.getElementById('cfInfo').innerHTML = `
-                <p class="cf-title">${escapeHTML(clip.title)}</p>
-                <div class="cf-meta">${tagsHTML}</div>
-                <a href="${clip.link}" class="clip-link" target="_blank" rel="noopener" id="cfWatch">▶ Watch</a>
-                <div class="cf-count">${cfIndex + 1} / ${cfClips.length} · played ${stats.clicks || 0}×</div>
-            `;
-            document.getElementById('cfWatch').onclick = () => recordClick(clip.title);
-            document.querySelectorAll('#cfInfo .hashtag').forEach(el => el.onclick = () => addHashtag(el.dataset.tag));
-        }
-
         function closeClipActions() {
             document.querySelectorAll('.pl-pop').forEach(p => p.remove());
             document.querySelectorAll('.clip-act-wrap').forEach(w => w.remove());
         }
         document.addEventListener('click', closeClipActions);
 
-        // Clicking the centre clip: small menu with Watch / Description
-        function openClipActions(clip, e) {
+        function openClipDescription(clip, e) {
             closeClipActions();
             const wrap = document.createElement('span');
             wrap.className = 'pl-add-wrap clip-act-wrap';
             wrap.style.left = Math.max(120, Math.min(e.clientX, window.innerWidth - 120)) + 'px';
-            wrap.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+            wrap.style.top = Math.max(0, Math.min(e.clientY, window.innerHeight - 210)) + 'px';
             wrap.addEventListener('click', ev => ev.stopPropagation());
-            const pop = document.createElement('div');
-            pop.className = 'pl-pop';
-            pop.innerHTML = `
-                <div class="pl-pop-item" data-act="watch">▶ Watch</div>
-                ${clip.description ? '<div class="pl-pop-item" data-act="desc">📝 Description</div>' : ''}`;
-            const descBtn = pop.querySelector('[data-act="desc"]');
-            if (descBtn) descBtn.onclick = () => {
-                pop.innerHTML = `<div class="clip-desc">${escapeHTML(clip.description)}</div>`;
-            };
-            pop.querySelector('[data-act="watch"]').onclick = () => {
-                recordClick(clip.title); window.open(clip.link, '_blank', 'noopener'); closeClipActions();
-            };
-            wrap.appendChild(pop);
+            wrap.innerHTML = `<div class="pl-pop"><div class="clip-desc">${escapeHTML(clip.description)}</div></div>`;
             document.body.appendChild(wrap);
         }
 
@@ -1333,7 +1173,6 @@
             if (!clipStats[title]) clipStats[title] = { clicks: 0, favorite: false, incomplete: false };
             clipStats[title].clicks++;
             saveClipStats();
-            filterAndRenderLibrary();
         }
 
         window.addEventListener('load', function() {
@@ -1574,21 +1413,6 @@
 
             layoutBlackmail();
         }
-
-        // grow the library covers to fill the panel (library embedded alone)
-        let libScale = 1;
-        function fitLibrary() {
-            if (!document.body.classList.contains('only-library')) return;
-            const main = document.querySelector('.lib-main');
-            if (!main || !main.clientHeight) return;
-            const tags = document.getElementById('tagFilterBar');
-            const th = tags && tags.offsetParent ? tags.offsetHeight : 0;
-            const size = Math.round(Math.max(130, Math.min(main.clientHeight - th - 44, main.clientWidth * 0.56, 380)));
-            document.body.style.setProperty('--lib-size', size + 'px');
-            libScale = size / 190;
-            positionFlowItems(document.querySelectorAll('#coverflow .cf-item'), cfIndex, libScale);
-        }
-        window.addEventListener('resize', () => { clearTimeout(window._libFit); window._libFit = setTimeout(fitLibrary, 120); });
 
         // grow the blackmail cover to use the free space in the panel
         let bmScale = 1;
