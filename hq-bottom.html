@@ -759,13 +759,14 @@
                         <input type="text" id="clipSearch" autocomplete="off" placeholder="🔍 Search clips…">
                     </div>
                     <select id="catSelect" class="cat-select" aria-label="Category"><option value="all">All categories</option></select>
+                    <select id="closetSelect" class="cat-select" aria-label="Wardrobe category" style="display: none;"><option value="all">All categories</option></select>
                     </div>
                     </div>
                     <div class="lib-main">
                     <div class="tag-filter-bar" id="tagFilterBar"></div>
 
                     <div id="clipsList" class="coverflow-wrap"></div>
-                    <iframe id="wardrobeFrame" hidden scrolling="no" title="Wardrobe" data-src="hq-wardrobe.html?embed=2"></iframe>
+                    <iframe id="wardrobeFrame" hidden scrolling="no" title="Wardrobe" data-src="hq-wardrobe.html?embed=3"></iframe>
                     </div>
                     </div>
                 </div>
@@ -962,6 +963,17 @@
         let libMode = 'album'; // 'album' = clips, 'wardrobe' = closet
         const isIncomplete = clip => clip.notes.toLowerCase().includes('incomplete');
 
+        // Wardrobe categories: the wardrobe page sends its list and counts, this menu tells it what to show
+        window.addEventListener('message', e => {
+            const wf = document.getElementById('wardrobeFrame');
+            if (e.origin !== location.origin || e.source !== wf.contentWindow || !e.data || !e.data.closetOptions) return;
+            const sel = document.getElementById('closetSelect');
+            sel.replaceChildren(...e.data.closetOptions.map(o => new Option(o.text, o.key)));
+            sel.value = e.data.current;
+        });
+        document.getElementById('closetSelect').onchange = e =>
+            document.getElementById('wardrobeFrame').contentWindow.postMessage({ closetFolder: e.target.value }, location.origin);
+
         function setLibMode(mode) {
             libMode = mode;
             document.querySelectorAll('#libToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
@@ -995,6 +1007,7 @@
             const isW = libMode === 'wardrobe', wf = document.getElementById('wardrobeFrame');
             if (wf) { wf.hidden = !isW; if (isW && !wf.getAttribute('src')) wf.src = wf.dataset.src; }
             document.getElementById('clipsList').classList.toggle('wd-off', isW);
+            document.getElementById('closetSelect').style.display = isW ? '' : 'none';
             if (isW) {
                 document.getElementById('clipSearchWrap').style.display = 'none';
                 document.getElementById('catSelect').style.display = 'none';

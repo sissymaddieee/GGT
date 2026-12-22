@@ -118,17 +118,9 @@
             margin-top: 1rem;
             opacity: 0.5;
         }
-        .folders { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
-        .folder {
-            border: 2px solid var(--hot-pink); background: white; color: #d6408e;
-            border-radius: 999px; padding: 0.35rem 0.75rem;
-            font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.88rem;
-            cursor: pointer; transition: background 0.15s;
-        }
-        .folder:hover { background: #ffe8f3; }
-        .folder.active { background: #d6408e; border-color: #d6408e; color: white; }
-        .folder:focus-visible, .closet-item:focus-visible { outline: 3px solid #FF1493; outline-offset: 2px; }
-        .folder .n { font-weight: 600; margin-left: 0.3rem; }
+        .cat-select { width: 172px; height: 2.2rem; margin-bottom: 0.6rem; border: 2px solid #FF69B4; border-radius: 999px; background: #fff; color: #d6408e; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.88rem; padding: 0 0.7rem; cursor: pointer; }
+        html.embed .cat-select { display: none; }  /* the Library panel shows this menu next to its tabs */
+        .cat-select:focus-visible, .closet-item:focus-visible { outline: 3px solid #FF1493; outline-offset: 2px; }
         .closet-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.7rem;
             align-content: start; padding: 3px 6px 3px 3px;
@@ -141,7 +133,7 @@
         }
         .closet-item:hover { border-color: #FF1493; box-shadow: 0 4px 12px rgba(255, 20, 147, 0.35); }
         .closet-empty { grid-column: 1 / -1; text-align: center; color: #d6408e; font-weight: 700; padding: 2rem 0; }
-        @media (max-width: 560px) { .closet-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } .folder { padding: 0.3rem 0.6rem; font-size: 0.82rem; } }
+        @media (max-width: 560px) { .closet-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } }
         /* shown inside the Library panel (hq-wardrobe.html?embed): no card of its own */
         html.embed, html.embed body { height: 100%; min-height: 0; background: transparent; padding: 0; overflow: hidden; }
         html.embed body::before, html.embed body::after { display: none; }
@@ -156,7 +148,7 @@
 
         <!-- CLOSET -->
         <div class="section">
-            <div class="folders" id="folders"></div>
+            <select class="cat-select" id="folders" aria-label="Category"></select>
             <div class="closet-grid" id="closetGrid"><div class="closet-empty">Loading closet...</div></div>
         </div>
 
@@ -165,7 +157,7 @@
     <script>
         const BASE = 'https://sissymaddieee.github.io/GGT/wardrobe';
         const FOLDERS = [
-            { key: 'all', label: '💕 All' },
+            { key: 'all', label: 'All categories' },
             { key: 'dresses', label: '👗 Outfits' },
             { key: 'tops', label: '👚 Tops' },
             { key: 'skirts', label: '👖 Bottoms' },
@@ -203,15 +195,25 @@
         const itemsIn = key => key === 'all' ? REAL.flatMap(f => closet[f.key] || []) : (closet[key] || []);
 
         function renderFolders() {
-            document.getElementById('folders').innerHTML = FOLDERS.map(f => `
-                <button type="button" class="folder ${f.key === currentFolder ? 'active' : ''}" data-key="${f.key}">${f.label}<span class="n">${ready(f.key) ? itemsIn(f.key).length : ''}</span></button>`).join('');
-            document.querySelectorAll('.folder').forEach(btn => btn.onclick = () => {
-                currentFolder = btn.dataset.key;
-                renderFolders();
-                renderCloset();
-                document.getElementById('closetGrid').scrollTop = 0;
-            });
+            const options = FOLDERS.map(f => ({ key: f.key, text: f.label + (ready(f.key) ? ` (${itemsIn(f.key).length})` : '') }));
+            const sel = document.getElementById('folders');
+            sel.innerHTML = options.map(o => `<option value="${o.key}">${o.text}</option>`).join('');
+            sel.value = currentFolder;
+            if (window.parent !== window) window.parent.postMessage({ closetOptions: options, current: currentFolder }, location.origin);
         }
+
+        function openFolder(key) {
+            if (!FOLDERS.some(f => f.key === key)) return;
+            currentFolder = key;
+            renderFolders();
+            renderCloset();
+            document.getElementById('closetGrid').scrollTop = 0;
+        }
+        document.getElementById('folders').onchange = e => openFolder(e.target.value);
+        // The Library panel's category menu picks the folder when this page is embedded there
+        window.addEventListener('message', e => {
+            if (e.origin === location.origin && e.source === window.parent && e.data && e.data.closetFolder) openFolder(e.data.closetFolder);
+        });
 
         function renderCloset() {
             const items = itemsIn(currentFolder);
