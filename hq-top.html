@@ -135,14 +135,14 @@
         .compact-row .stat-card { padding: 0.2rem 0.4rem; margin-bottom: 0.2rem; }
         .compact-row .stat-label { font-size: 0.6rem; }
         .compact-row .stat-value { font-size: 0.85rem; }
-        .Protocols-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .Protocols-cols { columns: var(--proto-cols, 2); column-gap: 0.8rem; }  /* fitProtocols() picks the columns and text size */
         .Protocols-cols > ul { display: contents; }
         .Protocols-cols li { break-inside: avoid; }
         .Protocols-cols ul ul > li, .Protocols-cols li > ul > li { padding-left: 0.8em; text-indent: -0.8em; }  /* wrapped lines line up under the text */
-        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: 1.05rem !important; line-height: 1.35 !important; }
-        .compact-row .Protocols-cols strong { font-size: 1.2rem !important; }
+        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: var(--proto-size, 14px) !important; line-height: 1.3 !important; }
+        .compact-row .Protocols-cols strong { font-size: calc(var(--proto-size, 14px) * 1.1) !important; }
         .compact-row [data-section="protocols"] .section-title { font-size: 1.3rem !important; }
-        .compact-row .Protocols-cols > ul > li { margin-bottom: 0.3rem !important; }
+        .compact-row .Protocols-cols > ul > li { margin-bottom: calc(var(--proto-size, 14px) * 0.45) !important; }
         .compact-row #personal-bar { font-size: 0.6rem; }
         #personal-bar { display: flex !important; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; box-sizing: border-box; }
         .stats-footnote {
@@ -183,19 +183,17 @@
         .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
         .roses-head > .roses-toggle { margin-left: auto; }
         .roses-toggle { flex-direction: column; }
-        /* sidebar width: change 19% to taste. Row heights: change 44fr / 56fr to taste */
+        /* Protocols width: change 24% to taste. Row heights: change 44fr / 56fr to taste */
         .dash-grid {
-            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 19%);
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 24%);
             grid-template-rows: minmax(0, 44fr) minmax(0, 56fr); gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.2rem;
         }
-        .dash-grid > [data-section="library"] { grid-column: 1 / 3; grid-row: 2; }
-        .dash-grid > [data-section="protocols"] { grid-column: 3; grid-row: 1 / 3; }
+        .dash-grid > [data-section="library"] { grid-column: 1 / -1; grid-row: 2; }
+        .dash-grid > [data-section="protocols"] { grid-column: 3; grid-row: 1; }
         .dash-grid > .panel { min-height: 0; display: flex; }
         .dash-grid iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
         .compact-row > [data-section="protocols"] { height: 100%; box-sizing: border-box; overflow-y: auto; margin: 0; display: flex; flex-direction: column; justify-content: safe center; }
-        .compact-row .Protocols-cols { row-gap: 0.8rem; }
-        @media (max-height: 700px) { .compact-row .Protocols-cols { row-gap: 0.1rem; } .compact-row .Protocols-cols, .compact-row .Protocols-cols * { line-height: 1.25 !important; } }
         .header { margin-bottom: 0; }
 
         /* column 1: closet (natural height) + roses panel (fills the rest) */
@@ -248,7 +246,7 @@
             </span>
         </div>
 
-        <!-- STATS | BLACKMAIL on top, LIBRARY under them, PROTOCOLS as a full-height sidebar on the right -->
+        <!-- STATS | BLACKMAIL | PROTOCOLS on top, LIBRARY across the whole bottom -->
         <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
@@ -268,7 +266,7 @@
             <div class="col-stack">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
             </div>
-            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=11#library"></iframe></div>
+            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=12#library"></iframe></div>
                 <!-- Protocols (COMPACT) -->
                 <div class="section" data-section="protocols" style="padding: 0.3rem;">
                     <div class="Protocols-cols">
@@ -387,6 +385,24 @@
                 setTimeout(() => fitPanel(f), 2000);
             });
         });
+        // Protocols: use the biggest text (in one or two columns) that fits the box without scrolling
+        function fitProtocols() {
+            const box = document.querySelector('[data-section="protocols"]');
+            const cols = box.querySelector('.Protocols-cols');
+            if (document.documentElement.classList.contains('phone')) return;
+            const fits = () => box.scrollHeight <= box.clientHeight && cols.scrollWidth <= cols.clientWidth;
+            for (let size = 17; size >= 9; size -= 0.5) {
+                for (const n of [1, 2]) {
+                    cols.style.setProperty('--proto-size', size + 'px');
+                    cols.style.setProperty('--proto-cols', n);
+                    if (fits()) return;
+                }
+            }
+        }
+        window.addEventListener('load', fitProtocols);
+        if (document.fonts) document.fonts.ready.then(fitProtocols);
+        new ResizeObserver(fitProtocols).observe(document.querySelector('[data-section="protocols"]'));
+
         let fitTimer;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
