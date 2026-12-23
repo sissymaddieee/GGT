@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=22" defer></script>
+    <script src="mobile.js?v=23" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -185,14 +185,21 @@
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
         }
         .ggt-bow { position: absolute; font-size: 1.7rem; z-index: 61; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(255, 20, 147, 0.45)); }
-        .stats-footnote { margin: 0 0 0.3rem; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; flex-wrap: wrap; }
-        .stats-footnote .roses-budget { display: inline-flex; margin: 0 0 0 1rem; opacity: 1; }
-        .stats-footnote .roses-budget-label { font-size: 1.1rem; }
-        .stats-footnote .roses-budget-track { flex: 0 0 220px; display: block; height: 20px; background: #fff; border: 2px solid #FF69B4; box-sizing: border-box; }
-        .roses-head { justify-content: flex-end; align-items: center; margin-bottom: 0.4rem; }
-        .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
-        .roses-head > .roses-toggle { margin-left: auto; }
-        .roses-toggle { flex-direction: column; }
+        /* top line: one pill per stat, then the spending pill */
+        .stats-footnote { margin: 0 2.6rem 0.4rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; opacity: 1; letter-spacing: 0; }
+        .stat-pill, .stats-footnote .roses-budget {
+            display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.22rem 0.85rem 0.22rem 0.3rem;
+            border-radius: 999px; border: 1.5px solid #ffb6d9; background: linear-gradient(180deg, #fff, #ffe9f4);
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.22); white-space: nowrap; line-height: 1;
+        }
+        .stat-pill i { font-style: normal; font-size: 0.95rem; width: 1.65rem; height: 1.65rem; display: grid; place-items: center; border-radius: 50%; background: #ffd1e6; }
+        .stat-pill strong { font-size: 1.15rem; font-weight: 700; color: #c2185b; }
+        .stat-pill em { font-style: normal; font-size: 0.78rem; font-weight: 600; color: #a0527a; }
+        .stat-pill.lock { border-color: #d9bcff; background: linear-gradient(180deg, #fff, #f3eaff); }
+        .stat-pill.lock i { background: #e2ccff; } .stat-pill.lock strong { color: #5e35a8; } .stat-pill.lock em { color: #7a5aa8; }
+        .stats-footnote .roses-budget { padding: 0.22rem 0.5rem 0.22rem 0.85rem; min-height: 1.65rem; box-sizing: content-box; }
+        .stats-footnote .roses-budget-label { font-size: 0.95rem; font-weight: 700; color: #c2185b; }
+        .stats-footnote .roses-budget-track { flex: 0 0 170px; display: block; height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
         /* Top row widths: stats half, calendar and blackmail a quarter each (2fr 1fr 1fr). Row heights: top row 33, library 67 (was 44 / 56) */
         .dash-grid {
             display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -216,30 +223,17 @@
             display: flex; flex-direction: column;
         }
         .roses-panel .section-title { margin-bottom: 0.2rem; }
-        .roses-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.4rem; }
-        .roses-stats .stat-card { margin: 0; padding: 0.4rem 0.3rem; text-align: center; }
-        .roses-stats .stat-label { font-size: 0.75rem; }
-        .roses-stats .stat-value { font-size: 1.35rem; }
-        /* roses 2x2 order: averages on top, this-month stats below (weight view keeps DOM order) */
-        .roses-stats.roses-mode > .stat-card:nth-child(3) { order: 1; }
-        .roses-stats.roses-mode > .stat-card:nth-child(4) { order: 2; }
-        .roses-stats.roses-mode > .stat-card:nth-child(2) { order: 3; }
-        .roses-stats.roses-mode > #hours-month-card { order: 4; }
-        .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
-        .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
-        .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
-        .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
+        .roses-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.4rem; }
         /* earnings view: two buckets (Earnings, Hours), each with This month | Average */
         .earn-stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; min-width: 0; }
-        .earn-bucket { border-radius: 12px; padding: 0.25rem 0.4rem 0.35rem; text-align: center; background: #ffe4f1; color: #a3195b; min-width: 0; }
-        .earn-bucket.hours { background: #efe3ff; color: #5e35a8; }
+        .earn-bucket { border-radius: 12px; padding: 0.25rem 0.4rem 0.35rem; text-align: center; background: linear-gradient(180deg, #fff5fa, #ffdcec); border: 1.5px solid #ffb6d9; box-shadow: 0 2px 8px rgba(255, 105, 180, 0.18); color: #a3195b; min-width: 0; }
+        .earn-bucket.hours { background: linear-gradient(180deg, #faf6ff, #e9dbff); border-color: #d9bcff; box-shadow: 0 2px 8px rgba(150, 100, 220, 0.18); color: #5e35a8; }
         .earn-bucket h4 { margin: 0 0 0.1rem; font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
         .earn-bucket > div { display: grid; grid-template-columns: 1fr 1fr; }
         .earn-bucket > div > div + div { border-left: 1px solid rgba(163, 25, 91, 0.25); }
         .earn-bucket.hours > div > div + div { border-color: rgba(94, 53, 168, 0.25); }
         .earn-bucket strong { display: block; font-size: 1.3rem; line-height: 1.15; }
         .earn-bucket span { display: block; font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
-        .roses-stats.weight-mode { grid-template-columns: repeat(4, 1fr); }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
         .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
         .roses-budget-label { font-size: 0.9rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
@@ -260,10 +254,11 @@
         <span class="ggt-bow" aria-hidden="true" style="bottom:-14px; right:-12px; transform:rotate(18deg)">🎀</span>
         <!-- STATS (top) -->
         <div class="stats-footnote">
-            💋 <span id="stat-followers-display"></span> followers (<span id="stat-ranking-display"></span>)
-            · 🔒 <span id="stat-chastity"></span>
+            <span class="stat-pill"><i>💋</i><strong id="stat-followers-display">–</strong><em>followers</em></span>
+            <span class="stat-pill"><i>🏆</i><strong id="stat-ranking-display">–</strong><em>rank</em></span>
+            <span class="stat-pill lock"><i>🔒</i><strong id="stat-chastity">–</strong><em>days, chastity PR</em></span>
             <span class="roses-budget">
-                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1000</span>
+                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1,000</span>
                 <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
             </span>
         </div>
@@ -285,16 +280,8 @@
                         <div class="earn-bucket"><h4>💰 Earnings</h4><div><div><strong id="earn-month">–</strong><span>This month</span></div><div><strong id="earn-avg">–</strong><span>Average</span></div></div></div>
                         <div class="earn-bucket hours"><h4>🎥 Hours</h4><div><div><strong id="hrs-month">–</strong><span>This month</span></div><div><strong id="hrs-avg">–</strong><span>Average</span></div></div></div>
                     </div>
-                    <div class="roses-stats roses-mode" style="display:none">
-                        <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
-                        <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Avg $</div><div class="stat-value" id="roses-avg">–</div></div>
-                        <div class="stat-card"><div class="stat-label">Avg hrs</div><div class="stat-value" id="roses-best">–</div></div>
-                        <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
-                    <span class="roses-toggle" style="display:none"><button data-view="both" title="Roses" aria-label="Roses" onclick="pickStats('both')">🌹</button><button data-view="weight" title="Weight" aria-label="Weight" onclick="pickStats('weight')">⚖️</button></span>
-                    </div>
-                    <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
+                    <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas></div>
                 </div>
             </div>
             <div class="col-stack blackmail-col">
@@ -481,8 +468,9 @@
 
                         if (label.includes('followers')) {
                             const el = document.getElementById('stat-followers-display');
-                            if (el) el.textContent = value;
-                            document.getElementById('ph-followers').textContent = value;
+                            const count = /^\d+$/.test(value.trim()) ? (+value).toLocaleString() : value;
+                            if (el) el.textContent = count;
+                            document.getElementById('ph-followers').textContent = count;
                         }
                         if (label.includes('ranking')) {
                             const el = document.getElementById('stat-ranking-display');
@@ -491,7 +479,7 @@
                         }
                         if (label.includes('chastity')) {
                             const el = document.getElementById('stat-chastity');
-                            if (el) el.textContent = value + ' days';
+                            if (el) el.textContent = value;
                             document.getElementById('ph-chastity').textContent = value;
                         }
                     }
@@ -536,12 +524,12 @@
                 const spendEl = document.getElementById('personal-spend');
                 const barEl = document.getElementById('personal-bar');
 
-                if (spendEl) spendEl.textContent = '$' + monthlySpend.toFixed(2);
+                if (spendEl) spendEl.textContent = money(monthlySpend);
                 if (barEl) {
                     barEl.style.width = percentUsed + '%';
                     if (isOver) {
                         barEl.style.background = 'linear-gradient(90deg, #ff0000, #dd0000)';
-                        barEl.textContent = '+$' + (monthlySpend - budgetLimit).toFixed(2);
+                        barEl.textContent = money(monthlySpend - budgetLimit) + ' over';
                     }
                 }
 
@@ -617,7 +605,7 @@
                 renderRoses();
             } catch (e) {
                 console.log('Budget error:', e);
-                const c = document.getElementById('rosesChart');   // replace only the roses chart; weight keeps working
+                const c = document.getElementById('rosesChart');   // replace only the roses chart
                 if (c) c.outerHTML = '<div id="rosesChart" style="color:#FF1744;font-size:0.75rem;text-align:center;padding:0.5rem;">Couldn\'t load roses sheet: ' + (e.message || e) + '</div>';
             }
         }
@@ -655,7 +643,6 @@
         function setRosesStats() {
             const R = ROSES_DATA, H = HOURS_DATA, set = (id, v) => { document.getElementById(id).textContent = v; };
             document.getElementById('earn-stats').style.display = '';
-            document.querySelector('.roses-stats').style.display = 'none';
             set('earn-month', money(R.thisMonth));
             set('earn-avg', money(R.avg));
             if (!H || !H.size) return;
@@ -666,47 +653,11 @@
             set('ph-hours', hrs(cur ? cur.hours : 0));
         }
 
-        let WEIGHT_DATA = null;
-        function setWeightStats() {
-            const W = WEIGHT_DATA;
-            const names = ['Current', 'Goal', 'To go', 'Change'];
-            document.getElementById('earn-stats').style.display = 'none';
-            document.querySelector('.roses-stats').style.display = '';
-            document.querySelector('.roses-stats').classList.add('weight-mode');
-            document.getElementById('hours-month-card').style.display = 'none';
-            document.getElementById('roses-total-card').style.display = '';
-            document.querySelector('.roses-stats').classList.remove('roses-mode');
-            document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
-            const cur = W.weights[W.weights.length - 1], start = W.weights[0], diff = cur - start;
-            document.getElementById('roses-total').textContent = cur + ' lb';
-            document.getElementById('roses-month').textContent = W.goal + ' lb';
-            document.getElementById('roses-avg').textContent = Math.max(0, Math.round((cur - W.goal) * 10) / 10) + ' lb';
-            document.getElementById('roses-best').textContent = (diff > 0 ? '+' : '') + (Math.round(diff * 10) / 10) + ' lb';
-        }
-
-        // STATS VIEWS: 🌹 earnings ('both') and ⚖️ weight. Always opens on earnings.
-        let statsView = 'both';
-        function pickStats(view) {
-            statsView = view;
-            renderRoses();
-        }
-
         function renderRoses() {
             const R = ROSES_DATA, H = HOURS_DATA;
-            let view = statsView;
-            if (view === 'weight' && !WEIGHT_DATA) view = 'both';   // that sheet hasn't loaded
-            const show = (id, on) => { const c = document.getElementById(id); if (c) c.style.visibility = on ? 'visible' : 'hidden'; };
-            show('rosesChart', view === 'both'); show('weightChart', view === 'weight');
-            document.querySelectorAll('.roses-toggle button').forEach(b => {
-                b.classList.toggle('on', b.dataset.view === view);
-                b.setAttribute('aria-pressed', b.dataset.view === view);
-                if (b.dataset.view === 'weight') b.style.display = WEIGHT_DATA ? '' : 'none';
-            });
-            document.querySelector('.roses-toggle').style.display = WEIGHT_DATA ? '' : 'none';
-            if (view === 'weight') { setWeightStats(); return; }
             if (!R) return;
             setRosesStats();
-            view = 'roses';   // chart shows roses only; hours live in the stat boxes
+            const view = 'roses';   // chart shows roses only; hours live in the stat boxes
 
             // Month axis: roses months, plus hours months when hours are shown (both sorted by date)
             let labels = R.labels.slice(), keys = R.sorts.slice();
@@ -765,115 +716,9 @@
             });
         }
 
-        async function loadWeightChart() {
-            try {
-                const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?gid=771664105&single=true&output=csv';
-                const response = await fetch(csvUrl);
-                const csv = await response.text();
-                const lines = csv.trim().split('\n');
-
-                const dates = [];
-                const weights = [];
-                const goal = 180;
-                const goals = [];
-
-                for (let i = 1; i < lines.length; i++) {
-                    const row = parseCSVLine(lines[i]);
-                    const date = (row[0] || '').trim();
-                    const weight = parseFloat((row[1] || '').replace(/[^0-9.-]/g, '')) || null;
-
-                    if (date && weight !== null) {
-                        dates.push(date);
-                        weights.push(weight);
-                        goals.push(goal);
-                    }
-                }
-
-                const trendData = calculateTrend(weights);
-                if (weights.length) {
-                    WEIGHT_DATA = { weights, goal };
-                    renderRoses();
-                }
-
-                const ctx = document.getElementById('weightChart');
-                if (ctx && weights.length > 0) {
-                    new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: dates,
-                            datasets: [
-                                {
-                                    label: 'Current Weight',
-                                    data: weights,
-                                    borderColor: '#FF69B4',
-                                    backgroundColor: 'rgba(255, 105, 180, 0.1)',
-                                    borderWidth: 2,
-                                    fill: true,
-                                    tension: 0.4,
-                                    pointBackgroundColor: '#FF69B4',
-                                    pointBorderColor: '#fff',
-                                    pointBorderWidth: 2,
-                                    pointRadius: 4
-                                },
-                                {
-                                    label: 'Goal Weight',
-                                    data: goals,
-                                    borderColor: '#00ff00',
-                                    borderWidth: 2,
-                                    borderDash: [5, 5],
-                                    fill: false,
-                                    tension: 0,
-                                    pointRadius: 0
-                                }
-                            ]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    display: false,
-                                    labels: { color: '#FF69B4', font: { size: 12 }, usePointStyle: true }
-                                }
-                            },
-                            scales: {
-                                y: {
-                                    beginAtZero: false,
-                                    ticks: { color: '#FF69B4', font: { size: 10 } },
-                                    grid: { color: 'rgba(255, 105, 180, 0.1)' }
-                                },
-                                x: {
-                                    ticks: { color: '#FF69B4', font: { size: 9 } },
-                                    grid: { display: false }
-                                }
-                            }
-                        }
-                    });
-                }
-            } catch (e) {
-                console.log('Weight chart error:', e);
-            }
-        }
-
-        function calculateTrend(data) {
-            if (data.length < 2) return data;
-            const n = data.length;
-            const xMean = (n - 1) / 2;
-            const yMean = data.reduce((a, b) => a + b, 0) / n;
-            let numerator = 0, denominator = 0;
-            for (let i = 0; i < n; i++) {
-                numerator += (i - xMean) * (data[i] - yMean);
-                denominator += (i - xMean) * (i - xMean);
-            }
-            const slope = denominator === 0 ? 0 : numerator / denominator;
-            const intercept = yMean - slope * xMean;
-            return data.map((_, i) => slope * i + intercept);
-        }
-
         loadStats();
         loadBudget();
         loadPersonalBudget();
-        loadWeightChart();
     
         // twinkling sparkles scattered along the frame
         (function sparkles() {
