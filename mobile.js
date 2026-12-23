@@ -52,11 +52,9 @@
     'html.phone .roses-stats.weight-mode{grid-template-columns:repeat(4,1fr)!important}',
     /* stats switcher: a row of thumb-sized buttons above the boxes */
     'html.phone .roses-head{flex-direction:column-reverse!important;align-items:stretch!important}',
-    'html.phone .roses-head > .roses-stats,html.phone .roses-head > .reddit-stats{flex:none!important}',
+    'html.phone .roses-head > .roses-stats{flex:none!important}',
     'html.phone .roses-toggle{flex-direction:row!important;margin:0!important}',
     'html.phone .roses-toggle button{flex:1!important;font-size:1.15rem!important;min-height:38px!important}',
-    'html.phone .reddit-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}',
-    'html.phone .reddit-stats .stat-value{font-size:1.05rem!important}',
     'html.phone .phone-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:.6rem}',
     'html.phone .phone-stats div{background:#ffe4f1;color:#7a2350;border-radius:12px;padding:.45rem .2rem;text-align:center}',
     'html.phone .phone-stats strong{display:block;font-size:1.6rem;line-height:1.1}',

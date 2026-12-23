@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=20" defer></script>
+    <script src="mobile.js?v=21" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -230,14 +230,6 @@
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
         .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
         .roses-stats.weight-mode { grid-template-columns: repeat(4, 1fr); }
-        /* reddit view: tap a tile to change the chart */
-        .reddit-stats { display: none; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
-        .reddit-stats button { margin: 0; border: none; border-left: 3px solid var(--hot-pink); padding: 0.35rem 0.2rem; text-align: center; font-family: inherit; color: inherit; cursor: pointer; min-width: 0; }
-        .reddit-stats button.on { background: #ffd6e8; box-shadow: inset 0 0 0 2px var(--hot-pink); }
-        .reddit-stats .stat-label { font-size: 0.75rem; }
-        .reddit-stats .stat-value { font-size: 1.25rem; line-height: 1.15; }
-        .reddit-stats .rd-sub { font-size: 0.66rem; font-weight: 600; color: #a2607f; line-height: 1.2; }
-        .rd-note { display: none; font-size: 0.7rem; font-weight: 600; color: #a2607f; text-align: center; margin-bottom: 0.15rem; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
         .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
         .roses-budget-label { font-size: 0.9rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
@@ -286,16 +278,9 @@
                         <div class="stat-card"><div class="stat-label">Avg hrs</div><div class="stat-value" id="roses-best">–</div></div>
                         <div class="stat-card" id="hours-month-card" style="display:none"><div class="stat-label">This month</div><div class="stat-value" id="hours-month">–</div></div>
                     </div>
-                    <div class="reddit-stats" id="reddit-stats">
-                        <button class="stat-card" data-m="views"><div class="stat-label">Views</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
-                        <button class="stat-card" data-m="ups"><div class="stat-label">Upvotes</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
-                        <button class="stat-card" data-m="posts"><div class="stat-label">Posts</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
-                        <button class="stat-card" data-m="subs"><div class="stat-label">Subs</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
+                    <span class="roses-toggle" style="display:none"><button data-view="both" title="Roses" aria-label="Roses" onclick="pickStats('both')">🌹</button><button data-view="weight" title="Weight" aria-label="Weight" onclick="pickStats('weight')">⚖️</button></span>
                     </div>
-                    <span class="roses-toggle" style="display:none"><button data-view="both" title="Roses" aria-label="Roses" onclick="pickStats('both')">🌹</button><button data-view="weight" title="Weight" aria-label="Weight" onclick="pickStats('weight')">⚖️</button><button data-view="reddit" title="Reddit overview" aria-label="Reddit overview" onclick="pickStats('reddit')">👽</button></span>
-                    </div>
-                    <div class="rd-note" id="rd-note"></div>
-                    <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas><canvas id="redditChart" style="visibility:hidden"></canvas></div>
+                    <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
             </div>
             <div class="col-stack blackmail-col">
@@ -618,7 +603,7 @@
                 renderRoses();
             } catch (e) {
                 console.log('Budget error:', e);
-                const c = document.getElementById('rosesChart');   // replace only the roses chart; weight and reddit keep working
+                const c = document.getElementById('rosesChart');   // replace only the roses chart; weight keeps working
                 if (c) c.outerHTML = '<div id="rosesChart" style="color:#FF1744;font-size:0.75rem;text-align:center;padding:0.5rem;">Couldn\'t load roses sheet: ' + (e.message || e) + '</div>';
             }
         }
@@ -694,10 +679,10 @@
             document.getElementById('roses-best').textContent = (diff > 0 ? '+' : '') + (Math.round(diff * 10) / 10) + ' lb';
         }
 
-        // STATS VIEWS: 🌹 roses ('both'), ⚖️ weight, 👽 reddit. The last one picked is remembered.
+        // STATS VIEWS: 🌹 roses ('both'), ⚖️ weight. The last one picked is remembered.
         let statsView = 'both';
         try { statsView = localStorage.getItem('rosesView') || 'both'; } catch (e) {}
-        if (statsView !== 'weight' && statsView !== 'reddit') statsView = 'both';
+        if (statsView !== 'weight') statsView = 'both';
         function pickStats(view) {
             statsView = view;
             try { localStorage.setItem('rosesView', view); } catch (e) {}
@@ -707,19 +692,15 @@
         function renderRoses() {
             const R = ROSES_DATA, H = HOURS_DATA;
             let view = statsView;
-            if ((view === 'weight' && !WEIGHT_DATA) || (view === 'reddit' && !REDDIT_DATA)) view = 'both';   // that sheet hasn't loaded
+            if (view === 'weight' && !WEIGHT_DATA) view = 'both';   // that sheet hasn't loaded
             const show = (id, on) => { const c = document.getElementById(id); if (c) c.style.visibility = on ? 'visible' : 'hidden'; };
-            show('rosesChart', view === 'both'); show('weightChart', view === 'weight'); show('redditChart', view === 'reddit');
+            show('rosesChart', view === 'both'); show('weightChart', view === 'weight');
             document.querySelectorAll('.roses-toggle button').forEach(b => {
                 b.classList.toggle('on', b.dataset.view === view);
                 b.setAttribute('aria-pressed', b.dataset.view === view);
                 if (b.dataset.view === 'weight') b.style.display = WEIGHT_DATA ? '' : 'none';
-                if (b.dataset.view === 'reddit') b.style.display = REDDIT_DATA ? '' : 'none';
             });
-            document.querySelector('.roses-toggle').style.display = WEIGHT_DATA || REDDIT_DATA ? '' : 'none';
-            document.getElementById('reddit-stats').style.display = view === 'reddit' ? 'grid' : 'none';
-            document.getElementById('rd-note').style.display = view === 'reddit' ? 'block' : 'none';
-            if (view === 'reddit') { document.querySelector('.roses-stats').style.display = 'none'; renderReddit(); return; }
+            document.querySelector('.roses-toggle').style.display = WEIGHT_DATA ? '' : 'none';
             if (view === 'weight') { setWeightStats(); return; }
             if (!R) return;
             setRosesStats(view);
@@ -778,90 +759,6 @@
                         tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (c.dataset.label === 'Hours' ? hrs(c.parsed.y) : money(c.parsed.y)) } }
                     },
                     scales
-                }
-            });
-        }
-
-        // REDDIT OVERVIEW: same published sheet and same maths as dashboard.html
-        let REDDIT_DATA = null, redditChart = null, redditMetric = 'views';
-        const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(n));
-
-        function csvTable(text) {   // full CSV reader: captions can contain commas, quotes and line breaks
-            const rows = []; let row = [], cur = '', q = false;
-            for (let i = 0; i < text.length; i++) {
-                const c = text[i];
-                if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-                else if (c === '"') q = true;
-                else if (c === ',') { row.push(cur); cur = ''; }
-                else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
-                else if (c !== '\r') cur += c;
-            }
-            if (cur || row.length) { row.push(cur); rows.push(row); }
-            return rows.filter(r => r.some(v => v.trim()));
-        }
-
-        async function loadReddit() {
-            try {
-                const response = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8uQbcMgMda1qjeGCrU7frdIXjjPhumy3coHvalSBj42Pu6FwvAMY00YcWTf3l34FjvyOtnXNFzAp8/pub?gid=1325102424&single=true&output=csv');
-                if (!response.ok) throw new Error('sheet returned ' + response.status);
-                const rows = csvTable(await response.text());
-                const head = rows[0].map(h => h.trim().toLowerCase()), at = n => head.indexOf(n);
-                const val = (r, n) => at(n) < 0 ? '' : (r[at(n)] || '').trim();
-                const num = v => { const n = parseFloat(v.replace(/[,\s]/g, '')); return isNaN(n) ? null : n; };
-                const posts = rows.slice(1).map(r => {
-                    const m = val(r, 'date').match(/^(\d+)\/(\d+)\/(\d+)$/);
-                    const d = m ? new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], m[1] - 1, +m[2]) : new Date(val(r, 'date') || NaN);
-                    const link = (val(r, 'link') || val(r, 'post link')).match(/\/r\/([^\/?#]+)/i), sub = val(r, 'subreddit');
-                    return { d, key: sub.toLowerCase().replace(/[^a-z0-9]/g, ''), name: link ? link[1] : sub.replace(/^r\//i, ''), up: num(val(r, 'upvotes')), vi: num(val(r, 'views')) };
-                }).filter(p => p.key && !isNaN(p.d));
-                if (!posts.length) throw new Error('no posts found');
-
-                const add = list => ({ views: list.reduce((a, p) => a + (p.vi || 0), 0), ups: list.reduce((a, p) => a + (p.up || 0), 0), posts: list.length });
-                const now = new Date(), age = p => (now - p.d) / 864e5;
-                const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
-                const weeks = [];
-                for (let i = 12; i >= 0; i--) {
-                    const s = monday(now); s.setDate(s.getDate() - 7 * i);
-                    weeks.push({ label: (s.getMonth() + 1) + '/' + s.getDate(), ...add(posts.filter(p => +monday(p.d) === +s)) });
-                }
-                const by = new Map(); posts.forEach(p => by.set(p.key, [...(by.get(p.key) || []), p]));
-                // best subreddits: average upvotes, each post capped at 50 so one hit can't win, 3+ rated posts
-                const subs = [...by.values()].map(l => { const rated = l.filter(p => p.up !== null); return { name: l[0].name, n: rated.length, avg: rated.reduce((a, p) => a + Math.min(p.up, 50), 0) / (rated.length || 1) }; })
-                    .filter(x => x.n >= 3).sort((a, b) => b.avg - a.avg).slice(0, 6);
-                REDDIT_DATA = { total: add(posts), last: add(posts.filter(p => age(p) >= 0 && age(p) < 28)), prev: add(posts.filter(p => age(p) >= 28 && age(p) < 56)), subCount: by.size, weeks, subs };
-                renderRoses();
-            } catch (e) {
-                console.log('Reddit error:', e);   // the 👽 button simply stays hidden
-            }
-        }
-
-        function renderReddit() {
-            const D = REDDIT_DATA, m = redditMetric;
-            document.querySelectorAll('#reddit-stats button').forEach(b => {
-                const k = b.dataset.m;
-                b.classList.toggle('on', k === m); b.setAttribute('aria-pressed', k === m);
-                b.onclick = () => { redditMetric = k; renderReddit(); };
-                const sub = b.querySelector('.rd-sub');
-                if (k === 'subs') { b.querySelector('.stat-value').textContent = D.subCount; sub.textContent = D.subs[0] ? 'top: r/' + D.subs[0].name : ''; return; }
-                b.querySelector('.stat-value').textContent = short(D.total[k]);
-                const pc = D.prev[k] ? Math.round((D.last[k] - D.prev[k]) / D.prev[k] * 100) : 0;
-                sub.textContent = short(D.last[k]) + ' in 4 wks' + (pc ? (pc > 0 ? ' ▲' : ' ▼') + Math.abs(pc) + '%' : '');
-            });
-            const bySub = m === 'subs', word = { views: 'Views', ups: 'Upvotes', posts: 'Posts', subs: 'Average upvotes' }[m];
-            document.getElementById('rd-note').textContent = bySub ? 'Best subreddits by average upvotes' : word + ' by week posted, last 13 weeks';
-            if (redditChart) redditChart.destroy();
-            const cat = { ticks: { color: '#FF69B4', font: { size: 10 } }, grid: { display: false } };
-            const amt = { beginAtZero: true, ticks: { color: '#FF69B4', font: { size: 10 }, precision: 0, callback: v => short(v) }, grid: { color: 'rgba(255, 105, 180, 0.1)' } };
-            redditChart = new Chart(document.getElementById('redditChart'), {
-                type: 'bar',
-                data: {
-                    labels: bySub ? D.subs.map(x => 'r/' + x.name) : D.weeks.map(w => w.label),
-                    datasets: [{ label: word, data: bySub ? D.subs.map(x => Math.round(x.avg)) : D.weeks.map(w => w[m]), backgroundColor: 'rgba(255, 105, 180, 0.55)', borderColor: '#FF69B4', borderWidth: 1, borderRadius: 6 }]
-                },
-                options: {
-                    indexAxis: bySub ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { callbacks: { title: t => bySub ? t[0].label : 'Week of ' + t[0].label, label: c => word + ': ' + Number(c.raw).toLocaleString() } } },
-                    scales: bySub ? { x: amt, y: cat } : { x: cat, y: amt }
                 }
             });
         }
@@ -975,7 +872,6 @@
         loadBudget();
         loadPersonalBudget();
         loadWeightChart();
-        loadReddit();
     
         // twinkling sparkles scattered along the frame
         (function sparkles() {
