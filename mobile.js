@@ -16,7 +16,7 @@
     ['roses', '📊 Whore Stats'],
     ['blackmail', '🖼️ Blackmail'],
     ['library', '📚 Library'],
-    ['protocols', '📋 Protocols']
+    ['calendar', '📅 Calendar']
   ];
   var DEFAULT_SECTION = 'roses';  // phone always opens on the stats/budget tab
   function validSection(n) { return SECTIONS.some(function (x) { return x[0] === n; }); }
@@ -56,11 +56,12 @@
     'html.phone .roses-panel > .roses-budget .roses-budget-track{flex:none!important;display:block!important;height:52px!important;border-radius:26px!important;border:3px solid #FF69B4!important;background:#fff!important;overflow:hidden!important;box-sizing:border-box!important}',
     'html.phone .roses-panel > .roses-budget #personal-bar{border-radius:23px!important;color:#fff!important;font:700 1.3rem/46px Quicksand,sans-serif!important;text-align:center!important;white-space:nowrap!important}',
 
-    /* protocols: one readable column, scrolls only if longer than the screen */
-    'html.phone [data-section="protocols"]{overflow-y:auto!important;padding:.6rem!important}',
-    'html.phone .Protocols-cols{columns:1!important;display:block!important}',
-    'html.phone .compact-row .Protocols-cols,html.phone .compact-row .Protocols-cols *{font-size:1rem!important;line-height:1.45!important}',
-    'html.phone .compact-row [data-section="protocols"] .section-title{font-size:1.5rem!important}'
+    /* calendar: big days, longer list */
+    'html.phone [data-section="calendar"]{padding:.6rem!important}',
+    'html.phone .cal-grid{max-height:none!important}',
+    'html.phone .cal-day{font-size:1rem!important}',
+    'html.phone .cal-dow,html.phone .cal-key{font-size:.85rem!important}',
+    'html.phone .cal-list{height:32vh!important;font-size:1rem!important}'
   ].join('\n');
 
   var style = document.createElement('style');

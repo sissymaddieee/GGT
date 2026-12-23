@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=16" defer></script>
+    <script src="mobile.js?v=17" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -135,14 +135,23 @@
         .compact-row .stat-card { padding: 0.2rem 0.4rem; margin-bottom: 0.2rem; }
         .compact-row .stat-label { font-size: 0.6rem; }
         .compact-row .stat-value { font-size: 0.85rem; }
-        .Protocols-cols { columns: var(--proto-cols, 2); column-gap: 0.8rem; }  /* fitProtocols() picks the columns and text size */
-        .Protocols-cols > ul { display: contents; }
-        .Protocols-cols li { break-inside: avoid; }
-        .Protocols-cols ul ul > li, .Protocols-cols li > ul > li { padding-left: 0.8em; text-indent: -0.8em; }  /* wrapped lines line up under the text */
-        .compact-row .Protocols-cols, .compact-row .Protocols-cols * { font-size: var(--proto-size, 14px) !important; line-height: 1.3 !important; }
-        .compact-row .Protocols-cols strong { font-size: calc(var(--proto-size, 14px) * 1.1) !important; }
-        .compact-row [data-section="protocols"] .section-title { font-size: 1.3rem !important; }
-        .compact-row .Protocols-cols > ul > li { margin-bottom: calc(var(--proto-size, 14px) * 0.45) !important; }
+        /* calendar: Glutes, CEI and Tollbooth are colored, everything else stays plain */
+        .cal { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; color: #7a2350; }
+        .cal-head { display: flex; align-items: center; justify-content: space-between; }
+        .cal-head strong { font-size: 0.95rem; color: var(--hot-pink); }
+        .cal-head button { border: none; background: #fde4ef; color: #c2256f; width: 26px; height: 26px; border-radius: 50%; font-size: 1rem; line-height: 1; cursor: pointer; }
+        .cal-head button:focus-visible, .cal-day:focus-visible { outline: 2px solid #c2256f; outline-offset: 1px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; flex: 1 1 auto; grid-template-rows: auto; grid-auto-rows: minmax(22px, 1fr); max-height: 260px; }
+        .cal-dow { font-size: 0.6rem; font-weight: 700; text-align: center; opacity: 0.75; }
+        .cal-day { border: 1px solid #ffe0ee; background: #fff; border-radius: 6px; font: 600 0.68rem 'Quicksand', sans-serif; color: inherit; padding: 0; cursor: pointer; min-width: 0; }
+        .cal-day.has { border-color: #e9a9c8; text-decoration: underline; text-underline-offset: 2px; }
+        .cal-day.today { box-shadow: inset 0 0 0 2px #FF69B4; }
+        .cal-day.sel { outline: 2px solid #7a2350; }
+        .cal-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 0.62rem; font-weight: 700; }
+        .cal-key i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 3px; }
+        .cal-list { flex: 0 0 auto; height: 74px; overflow-y: auto; font-size: 0.72rem; line-height: 1.35; border-top: 1px solid #ffd0e4; padding-top: 3px; }
+        .cal-list b { color: #c2256f; }
+        .cal-list span { display: inline-block; border-radius: 6px; padding: 0 5px; margin: 1px 3px 1px 0; }
         .compact-row #personal-bar { font-size: 0.6rem; }
         #personal-bar { display: flex !important; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; box-sizing: border-box; }
         .stats-footnote {
@@ -183,17 +192,17 @@
         .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
         .roses-head > .roses-toggle { margin-left: auto; }
         .roses-toggle { flex-direction: column; }
-        /* Protocols width: change 24% to taste. Row heights: change 44fr / 56fr to taste */
+        /* Calendar width: change 24% to taste. Row heights: change 44fr / 56fr to taste */
         .dash-grid {
             display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 24%);
             grid-template-rows: minmax(0, 44fr) minmax(0, 56fr); gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.2rem;
         }
         .dash-grid > [data-section="library"] { grid-column: 1 / -1; grid-row: 2; }
-        .dash-grid > [data-section="protocols"] { grid-column: 3; grid-row: 1; }
+        .dash-grid > [data-section="calendar"] { grid-column: 3; grid-row: 1; }
         .dash-grid > .panel { min-height: 0; display: flex; }
         .dash-grid iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
-        .compact-row > [data-section="protocols"] { height: 100%; box-sizing: border-box; overflow-y: auto; margin: 0; display: flex; flex-direction: column; justify-content: safe center; }
+        .compact-row > [data-section="calendar"] { height: 100%; box-sizing: border-box; overflow: hidden; margin: 0; display: flex; flex-direction: column; }
         .header { margin-bottom: 0; }
 
         /* column 1: closet (natural height) + roses panel (fills the rest) */
@@ -246,7 +255,7 @@
             </span>
         </div>
 
-        <!-- STATS | BLACKMAIL | PROTOCOLS on top, LIBRARY across the whole bottom -->
+        <!-- STATS | BLACKMAIL | CALENDAR on top, LIBRARY across the whole bottom -->
         <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
@@ -267,58 +276,13 @@
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
             </div>
             <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=15#library"></iframe></div>
-                <!-- Protocols (COMPACT) -->
-                <div class="section" data-section="protocols" style="padding: 0.3rem;">
-                    <div class="Protocols-cols">
-                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">😵‍💫 Devotion</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Mantras</li>
-                                    <li>• Reddit</li>
-                                    <li>• Stream</li>
-                                </ul>
-                            </li>
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">🥵 Pleasure</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Panty rub to Goddess or Cock</li>
-                                    <li>• Plug w/ permission</li>
-                                    <li>• $20 per tollbooth</li>
-                                </ul>
-                            </li>
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">🎀 Presentation</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Wax</li>
-                                    <li>• Glutes 2/week</li>
-                                </ul>
-                            </li>
-                        </ul>
-
-                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">🔐 Chastity</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Princess holds keys if not in lockbox</li>
-                                </ul>
-                            </li>
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">⚠️ Discipline</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Pussy free (20 punches)</li>
-                                </ul>
-                            </li>
-                        </ul>
-
-                        <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4;">
-                            <li style="margin-bottom: 0.25rem;">
-                                <strong style="color: #FF69B4; font-size: 0.9rem;">🚫 Boundaries</strong>
-                                <ul style="list-style: none; margin: 0 0 0 0.3rem; padding: 0; font-size: 0.85rem;">
-                                    <li>• Loyalfans for everything but love letters</li>
-                                </ul>
-                            </li>
-                        </ul>
+                <!-- Calendar: reads the "Calendar" tab (Date, Entry) of the GGT Stats sheet -->
+                <div class="section" data-section="calendar" style="padding: 0.4rem;">
+                    <div class="cal">
+                        <div class="cal-head"><button id="cal-prev" aria-label="Previous month">‹</button><strong id="cal-title"></strong><button id="cal-next" aria-label="Next month">›</button></div>
+                        <div class="cal-grid" id="cal-grid"></div>
+                        <div class="cal-key" id="cal-key"></div>
+                        <div class="cal-list" id="cal-list" aria-live="polite">Loading...</div>
                     </div>
                 </div>
 
@@ -385,23 +349,69 @@
                 setTimeout(() => fitPanel(f), 2000);
             });
         });
-        // Protocols: use the biggest text (in one or two columns) that fits the box without scrolling
-        function fitProtocols() {
-            const box = document.querySelector('[data-section="protocols"]');
-            const cols = box.querySelector('.Protocols-cols');
-            if (document.documentElement.classList.contains('phone')) return;
-            const fits = () => box.scrollHeight <= box.clientHeight && cols.scrollWidth <= cols.clientWidth;
-            for (let size = 17; size >= 9; size -= 0.5) {
-                for (const n of [1, 2]) {
-                    cols.style.setProperty('--proto-size', size + 'px');
-                    cols.style.setProperty('--proto-cols', n);
-                    if (fits()) return;
-                }
-            }
+        // CALENDAR
+        const CAL_TYPES = [['Glutes', '#FFB38A', /glutes/i], ['CEI', '#D9A7FF', /\bCEI\b|cum eat/i], ['Tollbooth', '#FF8CC0', /\btoll/i]];
+        const calData = new Map(), calNow = new Date();
+        let calY = calNow.getFullYear(), calM = calNow.getMonth(), calSel = null;
+        const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const calToday = calKey(calY, calM, calNow.getDate());
+        const calColor = t => (CAL_TYPES.find(c => c[2].test(t)) || [])[1];
+        function calDate(v) {   // accepts 2026-12-23 or 12/23/2026
+            let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return calKey(+m[1], m[2] - 1, +m[3]);
+            m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if (m) return calKey(+m[3] + (m[3].length < 3 ? 2000 : 0), m[1] - 1, +m[2]);
+            return null;
         }
-        window.addEventListener('load', fitProtocols);
-        if (document.fonts) document.fonts.ready.then(fitProtocols);
-        new ResizeObserver(fitProtocols).observe(document.querySelector('[data-section="protocols"]'));
+        function calShowList(state) {
+            const list = document.getElementById('cal-list'); list.textContent = '';
+            if (state) { list.textContent = state; return; }
+            const prefix = calKey(calY, calM, 1).slice(0, 7);
+            const days = calSel ? [calSel] : [...calData.keys()].filter(k => k.startsWith(prefix)).sort().reverse();
+            if (!days.some(k => calData.has(k))) { list.textContent = calSel ? 'Nothing on this day.' : 'Nothing this month.'; return; }
+            days.forEach(k => {
+                const row = document.createElement('div'), b = document.createElement('b');
+                b.textContent = (calM + 1) + '/' + (+k.slice(8)) + ' '; row.append(b);
+                calData.get(k).forEach(t => { const e = document.createElement('span'); e.textContent = t; const c = calColor(t); if (c) e.style.background = c; else e.style.paddingLeft = 0; row.append(e); });
+                list.append(row);
+            });
+        }
+        function renderCal(state) {
+            document.getElementById('cal-title').textContent = new Date(calY, calM, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            const g = document.getElementById('cal-grid'); g.textContent = '';
+            ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { const e = document.createElement('div'); e.className = 'cal-dow'; e.textContent = d; g.append(e); });
+            const first = new Date(calY, calM, 1).getDay(), n = new Date(calY, calM + 1, 0).getDate();
+            for (let d = 1; d <= n; d++) {
+                const k = calKey(calY, calM, d), items = calData.get(k) || [], b = document.createElement('button');
+                b.type = 'button'; b.textContent = d; b.title = items.join(', ');
+                b.setAttribute('aria-label', k + (items.length ? ': ' + items.join(', ') : ''));
+                b.className = 'cal-day' + (items.length ? ' has' : '') + (k === calToday ? ' today' : '') + (k === calSel ? ' sel' : '');
+                if (d === 1) b.style.gridColumnStart = first + 1;
+                const cs = [...new Set(items.map(calColor).filter(Boolean))];
+                if (cs.length) b.style.background = cs.length === 1 ? cs[0] : 'linear-gradient(135deg,' + cs.map((c, i) => c + ' ' + 100 * i / cs.length + '% ' + 100 * (i + 1) / cs.length + '%').join(',') + ')';
+                b.onclick = () => { calSel = calSel === k ? null : k; renderCal(); };
+                g.append(b);
+            }
+            calShowList(state);
+        }
+        function calMove(by) { const d = new Date(calY, calM + by, 1); calY = d.getFullYear(); calM = d.getMonth(); calSel = null; renderCal(); }
+        document.getElementById('cal-prev').onclick = () => calMove(-1);
+        document.getElementById('cal-next').onclick = () => calMove(1);
+        CAL_TYPES.forEach(c => { const e = document.createElement('span'), i = document.createElement('i'); i.style.background = c[1]; e.append(i, c[0]); document.getElementById('cal-key').append(e); });
+        async function loadCalendar() {
+            renderCal('Loading...');
+            try {
+                const r = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?gid=20261223&single=true&output=csv');
+                const csv = await r.text();
+                if (!r.ok || csv.trim().startsWith('<')) throw new Error('Calendar tab is not published');
+                csv.split(/\r?\n/).slice(1).forEach(line => {
+                    const p = parseCSVLine(line), k = calDate(p[0] || '');
+                    if (!k || !p[1]) return;
+                    if (!calData.has(k)) calData.set(k, []);
+                    calData.get(k).push(p[1]);
+                });
+                renderCal();
+            } catch (e) { console.log('Calendar error:', e); renderCal("Couldn't load the calendar. Refresh to try again."); }
+        }
+        window.addEventListener('load', loadCalendar);
 
         let fitTimer;
         window.addEventListener('resize', () => {
