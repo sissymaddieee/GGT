@@ -193,10 +193,10 @@
         .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
         .roses-head > .roses-toggle { margin-left: auto; }
         .roses-toggle { flex-direction: column; }
-        /* Top row widths: stats half, calendar and blackmail a quarter each (2fr 1fr 1fr). Row heights: top row 75%, library 25% */
+        /* Top row widths: stats half, calendar and blackmail a quarter each (2fr 1fr 1fr). Row heights: top row 33, library 67 (was 44 / 56) */
         .dash-grid {
             display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-            grid-template-rows: minmax(0, 75fr) minmax(0, 25fr); gap: 0.5rem;
+            grid-template-rows: minmax(0, 33fr) minmax(0, 67fr); gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.2rem;
         }
         .dash-grid > [data-section="library"] { grid-column: 1 / -1; grid-row: 2; }
@@ -232,7 +232,7 @@
         .roses-stats.weight-mode { grid-template-columns: repeat(4, 1fr); }
         /* reddit view: tap a tile to change the chart */
         .reddit-stats { display: none; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
-        .reddit-stats button { margin: 0; padding: 0.35rem 0.3rem; text-align: center; font-family: inherit; color: inherit; cursor: pointer; min-width: 0; }
+        .reddit-stats button { margin: 0; border: none; border-left: 3px solid var(--hot-pink); padding: 0.35rem 0.2rem; text-align: center; font-family: inherit; color: inherit; cursor: pointer; min-width: 0; }
         .reddit-stats button.on { background: #ffd6e8; box-shadow: inset 0 0 0 2px var(--hot-pink); }
         .reddit-stats .stat-label { font-size: 0.75rem; }
         .reddit-stats .stat-value { font-size: 1.25rem; line-height: 1.15; }
@@ -290,7 +290,7 @@
                         <button class="stat-card" data-m="views"><div class="stat-label">Views</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
                         <button class="stat-card" data-m="ups"><div class="stat-label">Upvotes</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
                         <button class="stat-card" data-m="posts"><div class="stat-label">Posts</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
-                        <button class="stat-card" data-m="subs"><div class="stat-label">Subreddits</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
+                        <button class="stat-card" data-m="subs"><div class="stat-label">Subs</div><div class="stat-value">–</div><div class="rd-sub"></div></button>
                     </div>
                     <span class="roses-toggle" style="display:none"><button data-view="both" title="Roses" aria-label="Roses" onclick="pickStats('both')">🌹</button><button data-view="weight" title="Weight" aria-label="Weight" onclick="pickStats('weight')">⚖️</button><button data-view="reddit" title="Reddit overview" aria-label="Reddit overview" onclick="pickStats('reddit')">👽</button></span>
                     </div>
@@ -618,8 +618,8 @@
                 renderRoses();
             } catch (e) {
                 console.log('Budget error:', e);
-                const wrap = document.querySelector('.roses-chart-wrap');
-                if (wrap) wrap.innerHTML = '<div style="color:#FF1744;font-size:0.75rem;text-align:center;padding:0.5rem;">Couldn\'t load roses sheet: ' + (e.message || e) + '</div>';
+                const c = document.getElementById('rosesChart');   // replace only the roses chart; weight and reddit keep working
+                if (c) c.outerHTML = '<div id="rosesChart" style="color:#FF1744;font-size:0.75rem;text-align:center;padding:0.5rem;">Couldn\'t load roses sheet: ' + (e.message || e) + '</div>';
             }
         }
 
