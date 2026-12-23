@@ -166,6 +166,7 @@
         ];
         const REAL = FOLDERS.filter(f => f.key !== 'all');
         const MAX_PER_FOLDER = 30;
+        const PICS = 2;   // raise by 1 after adding, removing or swapping pictures, so browsers fetch them fresh
         const BATCH = 3;
         const closet = {};
         let currentFolder = 'dresses';   // opens on Lingerie
@@ -183,7 +184,7 @@
             const found = [];
             for (let i = 1; i <= MAX_PER_FOLDER; i += BATCH) {
                 const urls = [];
-                for (let n = i; n < i + BATCH && n <= MAX_PER_FOLDER; n++) urls.push(`${BASE}/${key}/${key}_${n}.png`);
+                for (let n = i; n < i + BATCH && n <= MAX_PER_FOLDER; n++) urls.push(`${BASE}/${key}/${key}_${n}.png?v=${PICS}`);
                 const hits = (await Promise.all(urls.map(findImage))).filter(Boolean);
                 if (!hits.length) break;
                 found.push(...hits);
@@ -217,7 +218,7 @@
 
         function renderCloset() {
             const items = itemsIn(currentFolder);
-            const label = url => FOLDERS.find(f => url.includes(`/${f.key}/`)).label.replace(/^\S+\s/, '') + ' ' + url.match(/_(\d+)\.png$/)[1];
+            const label = url => FOLDERS.find(f => url.includes(`/${f.key}/`)).label.replace(/^\S+\s/, '') + ' ' + url.match(/_(\d+)\.png/)[1];
             document.getElementById('closetGrid').innerHTML = items.length
                 ? items.map(url => `<a class="closet-item" href="${url}" target="_blank" rel="noopener" aria-label="${label(url)}" style="background-image:url('${url}')"></a>`).join('')
                 : `<div class="closet-empty">${ready(currentFolder) ? 'Nothing in this folder yet.' : 'Loading closet...'}</div>`;
