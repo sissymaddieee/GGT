@@ -722,15 +722,6 @@
         .clip-name { margin-top: 0.3rem; font-weight: 700; font-size: 0.92rem; line-height: 1.25; color: #333; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .unwatched-dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: #e60026; vertical-align: 1px; }
         .clip-info-btn { position: absolute; top: 7px; left: 7px; width: 26px; height: 26px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: #d6408e; font: italic 700 0.95rem Georgia, serif; cursor: pointer; }
-        /* clip queue */
-        .clip-q-btn { position: absolute; top: 7px; right: 7px; min-width: 40px; height: 28px; padding: 0 9px; border: none; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #d6408e; font: 700 0.82rem 'Quicksand', sans-serif; cursor: pointer; }
-        .clip-q-btn.on { background: #d6408e; color: #fff; }
-        .clip-q-btn:focus-visible, .queue-bar button:focus-visible { outline: 3px solid #FF1493; outline-offset: 2px; }
-        .clip-cell.queued .clip-cover { border-color: #d6408e; }
-        .queue-bar { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
-        .queue-bar[hidden] { display: none; }
-        .queue-bar button { border: 2px solid #d6408e; border-radius: 999px; padding: 0.35rem 0.9rem; background: #d6408e; color: #fff; font: 700 0.88rem 'Quicksand', sans-serif; cursor: pointer; }
-        .queue-bar button.ghost { background: #fff; color: #d6408e; }
         .cat-select { flex: 0 0 172px; height: 2.2rem; font-size: 0.88rem; }
         @media (max-width: 560px) { .lib-side .lib-toggle { flex: 1 1 100%; } .clip-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); } .lib-side .lib-toggle button { padding: 0.4rem; font-size: 0.85rem; } }
         .cat-select:focus-visible { outline: 2px solid #FF1493; outline-offset: 2px; }
@@ -763,7 +754,6 @@
                     <div class="lib-side">
                     <div class="lib-toggle" id="libToggle">
                         <button type="button" class="active" data-mode="album">💿 Clips <span id="doneCount"></span></button>
-                        <button type="button" data-mode="queue">🎬 Queue <span id="queueCount"></span></button>
                         <button type="button" data-mode="wardrobe">👗 Wardrobe</button>
                     </div>
                     <div class="lib-filters">
@@ -777,10 +767,6 @@
                     <div class="lib-main">
                     <div class="tag-filter-bar" id="tagFilterBar"></div>
 
-                    <div class="queue-bar" id="queueBar" hidden>
-                        <button type="button" id="queueNext">▶ Play next</button>
-                        <button type="button" class="ghost" id="queueClear">Clear queue</button>
-                    </div>
                     <div id="clipsList" class="coverflow-wrap"></div>
                     <iframe id="wardrobeFrame" hidden scrolling="no" title="Wardrobe" data-src="hq-wardrobe.html?embed=5"></iframe>
                     </div>
@@ -975,50 +961,7 @@
             return tag.toLowerCase().replace(/[^a-z0-9]/g, '');
         }
 
-        let libMode = 'album'; // 'album' = clips, 'queue' = clips picked to watch, 'wardrobe' = closet
-
-        // Queue: links of the picked clips, in the order they were picked (saved in this browser)
-        let clipQueue = [];
-        try { const q = JSON.parse(localStorage.getItem('ggcClipQueue')); if (Array.isArray(q)) clipQueue = q; } catch (e) {}
-
-        function queuedClips() {
-            return clipQueue.map(link => clips.find(c => c.link === link)).filter(Boolean);
-        }
-
-        function setQueue(links) {
-            clipQueue = links;
-            try { localStorage.setItem('ggcClipQueue', JSON.stringify(clipQueue)); } catch (e) {}
-            if (libMode === 'queue') filterAndRenderLibrary();
-            else refreshQueueMarks();   // keeps your place in the grid
-        }
-
-        function toggleQueue(clip) {
-            setQueue(clipQueue.includes(clip.link) ? clipQueue.filter(l => l !== clip.link) : [...clipQueue, clip.link]);
-        }
-
-        // Pink number = place in the queue
-        function refreshQueueMarks() {
-            const order = queuedClips().map(c => c.link);
-            document.getElementById('queueCount').textContent = order.length || '';
-            document.querySelectorAll('.clip-q-btn').forEach(b => {
-                const n = order.indexOf(b.dataset.link) + 1;
-                b.classList.toggle('on', n > 0);
-                b.parentNode.classList.toggle('queued', n > 0);
-                b.textContent = n ? (libMode === 'queue' ? `${n} ✕` : `✓ ${n}`) : '＋ Q';
-                b.title = n ? 'Remove from queue' : 'Add to queue';
-                b.setAttribute('aria-label', `${b.title}: ${b.dataset.title}`);
-                b.setAttribute('aria-pressed', n > 0);
-            });
-        }
-
-        document.getElementById('queueNext').onclick = () => {
-            const next = queuedClips()[0];
-            if (!next) return;
-            window.open(next.link, '_blank', 'noopener');
-            recordClick(next.title);
-            setQueue(clipQueue.filter(l => l !== next.link));
-        };
-        document.getElementById('queueClear').onclick = () => setQueue([]);
+        let libMode = 'album'; // 'album' = clips, 'wardrobe' = closet
 
         // Wardrobe categories: the wardrobe page sends its list and counts, this menu tells it what to show
         window.addEventListener('message', e => {
@@ -1061,8 +1004,6 @@
 
             document.getElementById('doneCount').textContent = clips.length;
 
-            document.getElementById('queueBar').hidden = libMode !== 'queue' || !queuedClips().length;
-            refreshQueueMarks();
 
             const isW = libMode === 'wardrobe', wf = document.getElementById('wardrobeFrame');
             if (wf) { wf.hidden = !isW; if (isW && !wf.getAttribute('src')) wf.src = wf.dataset.src; }
@@ -1074,13 +1015,12 @@
                 document.getElementById('tagFilterBar').style.display = 'none';
                 return;
             }
-            const isQ = libMode === 'queue';
-            document.getElementById('clipSearchWrap').style.display = isQ ? 'none' : '';
-            document.getElementById('catSelect').style.display = isQ ? 'none' : '';
+            document.getElementById('clipSearchWrap').style.display = '';
+            document.getElementById('catSelect').style.display = '';
             updateCategoryCounts();
-            document.getElementById('tagFilterBar').style.display = isQ ? 'none' : '';
+            document.getElementById('tagFilterBar').style.display = '';
 
-            renderLibrary(isQ ? queuedClips() : filtered);
+            renderLibrary(filtered);
         }
 
         const TAG_DOTS = {
@@ -1143,7 +1083,7 @@
         function renderLibrary(items) {
             const list = document.getElementById('clipsList');
             if (!items.length) {
-                list.innerHTML = '<div class="cf-empty">' + (libMode === 'queue' ? 'Your queue is empty. Tap ＋ Q on any clip to add it.' : 'No clips match.') + '</div>';
+                list.innerHTML = '<div class="cf-empty">' + 'No clips match.' + '</div>';
                 return;
             }
             list.innerHTML = '<div class="clip-grid"></div>';
@@ -1159,12 +1099,7 @@
                         </div>
                         <div class="clip-name">${notes.includes('incomplete') ? '<span class="unwatched-dot" role="img" aria-label="Unwatched" title="Unwatched"></span>' : ''}${escapeHTML(clip.title)}</div>
                     </a>
-                    ${clip.description ? '<button type="button" class="clip-info-btn" aria-label="Description">i</button>' : ''}
-                    <button type="button" class="clip-q-btn"></button>`;
-                const qBtn = cell.querySelector('.clip-q-btn');
-                qBtn.dataset.link = clip.link;
-                qBtn.dataset.title = clip.title;
-                qBtn.onclick = () => toggleQueue(clip);
+                    ${clip.description ? '<button type="button" class="clip-info-btn" aria-label="Description">i</button>' : ''}`;
                 const cover = cell.querySelector('.clip-cover');
                 cover.style.backgroundImage = coverStyle(clip);
                 watchImage(clip, cover);
@@ -1173,7 +1108,6 @@
                 if (info) info.onclick = e => { e.stopPropagation(); openClipDescription(clip, e); };
                 grid.appendChild(cell);
             });
-            refreshQueueMarks();
             list.scrollTop = 0;
         }
 
