@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=21" defer></script>
+    <script src="mobile.js?v=22" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -229,6 +229,16 @@
         .roses-toggle { display: inline-flex; gap: 2px; background: #fde4ef; border-radius: 999px; padding: 2px; font-family: inherit; }
         .roses-toggle button { border: none; background: transparent; color: var(--hot-pink); font: 600 0.65rem system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
         .roses-toggle button.on { background: var(--hot-pink); color: #fff; }
+        /* earnings view: two buckets (Earnings, Hours), each with This month | Average */
+        .earn-stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; min-width: 0; }
+        .earn-bucket { border-radius: 12px; padding: 0.25rem 0.4rem 0.35rem; text-align: center; background: #ffe4f1; color: #a3195b; min-width: 0; }
+        .earn-bucket.hours { background: #efe3ff; color: #5e35a8; }
+        .earn-bucket h4 { margin: 0 0 0.1rem; font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+        .earn-bucket > div { display: grid; grid-template-columns: 1fr 1fr; }
+        .earn-bucket > div > div + div { border-left: 1px solid rgba(163, 25, 91, 0.25); }
+        .earn-bucket.hours > div > div + div { border-color: rgba(94, 53, 168, 0.25); }
+        .earn-bucket strong { display: block; font-size: 1.3rem; line-height: 1.15; }
+        .earn-bucket span { display: block; font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
         .roses-stats.weight-mode { grid-template-columns: repeat(4, 1fr); }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
         .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
@@ -271,7 +281,11 @@
                         <div><strong id="ph-chastity">–</strong><span>🔒 chastity PR, days</span></div>
                     </div>
                     <div class="roses-head">
-                    <div class="roses-stats roses-mode">
+                    <div class="earn-stats" id="earn-stats">
+                        <div class="earn-bucket"><h4>💰 Earnings</h4><div><div><strong id="earn-month">–</strong><span>This month</span></div><div><strong id="earn-avg">–</strong><span>Average</span></div></div></div>
+                        <div class="earn-bucket hours"><h4>🎥 Hours</h4><div><div><strong id="hrs-month">–</strong><span>This month</span></div><div><strong id="hrs-avg">–</strong><span>Average</span></div></div></div>
+                    </div>
+                    <div class="roses-stats roses-mode" style="display:none">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
                         <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="roses-month">–</div></div>
                         <div class="stat-card"><div class="stat-label">Avg $</div><div class="stat-value" id="roses-avg">–</div></div>
@@ -638,34 +652,25 @@
             }
         }
 
-        function setRosesStats(view) {
-            const R = ROSES_DATA, H = HOURS_DATA;
-            const names = ['Total', 'This month', 'Avg $', 'Avg hrs', 'This month'];
-            ['roses-avg', 'roses-best'].forEach(id => document.getElementById(id).parentElement.style.display = '');
-            document.querySelector('.roses-stats').style.display = '';
-            document.querySelectorAll('.roses-stats .stat-label').forEach((el, i) => { el.textContent = names[i]; });
-            document.getElementById('roses-total-card').style.display = 'none';
-            document.querySelector('.roses-stats').classList.add('roses-mode');
-            document.querySelector('.roses-stats').classList.remove('weight-mode');
-            document.getElementById('hours-month-card').style.display = 'none';
-            document.getElementById('roses-total').textContent = money(R.total);
-            document.getElementById('roses-month').textContent = money(R.thisMonth);
-            document.getElementById('roses-avg').textContent = money(R.avg);
-            let total = 0, cur = null, active = 0;
-            if (H && H.size) {
-                total = [...H.values()].reduce((a, v) => a + v.hours, 0);
-                active = [...H.values()].filter(v => v.hours > 0).length;
-                const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
-            }
-            document.getElementById('roses-best').textContent = H && H.size ? hrs(active ? total / active : 0) : '–';
-            if (H && H.size) document.getElementById('ph-hours').textContent = hrs(cur ? cur.hours : 0);
-            document.getElementById('roses-month').textContent = money(R.thisMonth) + (H && H.size ? ' · ' + hrs(cur ? cur.hours : 0) : '');
+        function setRosesStats() {
+            const R = ROSES_DATA, H = HOURS_DATA, set = (id, v) => { document.getElementById(id).textContent = v; };
+            document.getElementById('earn-stats').style.display = '';
+            document.querySelector('.roses-stats').style.display = 'none';
+            set('earn-month', money(R.thisMonth));
+            set('earn-avg', money(R.avg));
+            if (!H || !H.size) return;
+            const now = new Date(), cur = H.get(now.getFullYear() * 12 + now.getMonth());
+            const worked = [...H.values()].map(v => v.hours).filter(h => h > 0);   // average over months with any hours
+            set('hrs-month', hrs(cur ? cur.hours : 0));
+            set('hrs-avg', hrs(worked.length ? worked.reduce((a, h) => a + h, 0) / worked.length : 0));
+            set('ph-hours', hrs(cur ? cur.hours : 0));
         }
 
         let WEIGHT_DATA = null;
         function setWeightStats() {
             const W = WEIGHT_DATA;
             const names = ['Current', 'Goal', 'To go', 'Change'];
+            document.getElementById('earn-stats').style.display = 'none';
             document.querySelector('.roses-stats').style.display = '';
             document.querySelector('.roses-stats').classList.add('weight-mode');
             document.getElementById('hours-month-card').style.display = 'none';
@@ -700,7 +705,7 @@
             document.querySelector('.roses-toggle').style.display = WEIGHT_DATA ? '' : 'none';
             if (view === 'weight') { setWeightStats(); return; }
             if (!R) return;
-            setRosesStats(view);
+            setRosesStats();
             view = 'roses';   // chart shows roses only; hours live in the stat boxes
 
             // Month axis: roses months, plus hours months when hours are shown (both sorted by date)
