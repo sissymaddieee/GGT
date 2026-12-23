@@ -284,7 +284,7 @@
             <div class="col-stack">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
             </div>
-            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=15#library"></iframe></div>
+            <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=16#library"></iframe></div>
                 <!-- Calendar: reads the "Calendar" tab (Date, Entry) of the GGT Stats sheet -->
                 <div class="section" data-section="calendar" style="padding: 0.4rem;">
                     <div class="cal">
@@ -365,7 +365,7 @@
         const CAL_HIDE = /glutes/i;   // stays in the sheet, not shown here
         const calName = t => CAL_TYPES[0][2].test(t)   // Oasis trips are listed as "💰 Tollbooth"
             ? '💰 ' + t.replace(/💰/gu, '').replace(/\btoll\b|\boasis\b/i, 'Tollbooth').trim()
-            : t.replace(/\bCEI\b/, 'Cum');
+            : /\bCEI\b/.test(t) ? '😋 ' + t.replace(/😋/gu, '').replace(/\bCEI\b/, 'Yummy Cum Treat').trim() : t;
         const calData = new Map(), calNow = new Date();
         let calWeek = 0;   // 0 = this week, -1 = last week
         const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
