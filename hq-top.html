@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=17" defer></script>
+    <script src="mobile.js?v=18" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -140,18 +140,19 @@
         .cal-head { display: flex; align-items: center; justify-content: space-between; }
         .cal-head strong { font-size: 0.95rem; color: var(--hot-pink); }
         .cal-head button { border: none; background: #fde4ef; color: #c2256f; width: 26px; height: 26px; border-radius: 50%; font-size: 1rem; line-height: 1; cursor: pointer; }
-        .cal-head button:focus-visible, .cal-day:focus-visible { outline: 2px solid #c2256f; outline-offset: 1px; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; flex: 1 1 auto; grid-template-rows: auto; grid-auto-rows: minmax(22px, 1fr); max-height: 260px; }
-        .cal-dow { font-size: 0.6rem; font-weight: 700; text-align: center; opacity: 0.75; }
-        .cal-day { border: 1px solid #ffe0ee; background: #fff; border-radius: 6px; font: 600 0.68rem 'Quicksand', sans-serif; color: inherit; padding: 0; cursor: pointer; min-width: 0; }
-        .cal-day.has { border-color: #e9a9c8; text-decoration: underline; text-underline-offset: 2px; }
-        .cal-day.today { box-shadow: inset 0 0 0 2px #FF69B4; }
-        .cal-day.sel { outline: 2px solid #7a2350; }
-        .cal-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 0.62rem; font-weight: 700; }
-        .cal-key i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 3px; }
-        .cal-list { flex: 0 0 auto; height: 74px; overflow-y: auto; font-size: 0.72rem; line-height: 1.35; border-top: 1px solid #ffd0e4; padding-top: 3px; }
-        .cal-list b { color: #c2256f; }
-        .cal-list span { display: inline-block; border-radius: 6px; padding: 0 5px; margin: 1px 3px 1px 0; }
+        .cal-head button:focus-visible { outline: 2px solid #c2256f; outline-offset: 1px; }
+        .phone-stats { display: none; }   /* shown by mobile.js on phones, because the header line is hidden there */
+        .cal-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .cal-kpi { border-radius: 10px; padding: 3px 4px; text-align: center; }
+        .cal-kpi strong { display: block; font-size: 1.5rem; line-height: 1.1; }
+        .cal-kpi span { display: block; font-size: 0.64rem; font-weight: 700; line-height: 1.15; }
+        .cal-week { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+        .cal-day { flex: 1 0 auto; min-height: 19px; display: flex; align-items: center; gap: 5px; border: 1px solid #ffe0ee; border-radius: 6px; padding: 0 5px; font-size: 0.7rem; line-height: 1.3; }
+        .cal-day.today { border: 2px solid #FF69B4; }
+        .cal-day b { flex: 0 0 4.1em; white-space: nowrap; color: #c2256f; }
+        .cal-day div { display: flex; flex-wrap: wrap; gap: 1px 4px; min-width: 0; }
+        .cal-day div span { border-radius: 6px; padding: 0 5px; }
+        .cal-day div span.plain { padding: 0; }
         .compact-row #personal-bar { font-size: 0.6rem; }
         #personal-bar { display: flex !important; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; color: #fff; font-weight: 700; font-size: 11px; line-height: 1; box-sizing: border-box; }
         .stats-footnote {
@@ -259,6 +260,14 @@
         <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
+                    <div class="phone-stats">
+                        <div><strong id="ph-followers">–</strong><span>💋 followers</span></div>
+                        <div><strong id="ph-ranking">–</strong><span>🏆 rank</span></div>
+                        <div><strong id="ph-hours">–</strong><span>🎥 hours this month</span></div>
+                        <div style="background: #FF8CC0;"><strong id="ph-toll">–</strong><span>tollbooths this month</span></div>
+                        <div style="background: #D9A7FF;"><strong id="ph-cei">–</strong><span id="ph-cei-label">days since release (CEI)</span></div>
+                        <div><strong id="ph-chastity">–</strong><span>🔒 chastity PR, days</span></div>
+                    </div>
                     <div class="roses-head">
                     <div class="roses-stats roses-mode">
                         <div class="stat-card" id="roses-total-card" style="display:none"><div class="stat-label">Total</div><div class="stat-value" id="roses-total">–</div></div>
@@ -279,10 +288,12 @@
                 <!-- Calendar: reads the "Calendar" tab (Date, Entry) of the GGT Stats sheet -->
                 <div class="section" data-section="calendar" style="padding: 0.4rem;">
                     <div class="cal">
-                        <div class="cal-head"><button id="cal-prev" aria-label="Previous month">‹</button><strong id="cal-title"></strong><button id="cal-next" aria-label="Next month">›</button></div>
-                        <div class="cal-grid" id="cal-grid"></div>
-                        <div class="cal-key" id="cal-key"></div>
-                        <div class="cal-list" id="cal-list" aria-live="polite">Loading...</div>
+                        <div class="cal-kpis">
+                            <div class="cal-kpi" style="background: #FF8CC0;"><strong id="kpi-toll">–</strong><span>tollbooths this month</span></div>
+                            <div class="cal-kpi" style="background: #D9A7FF;"><strong id="kpi-cei">–</strong><span id="kpi-cei-label">days since release (CEI)</span></div>
+                        </div>
+                        <div class="cal-head"><button id="cal-prev" aria-label="Previous week">‹</button><strong id="cal-title"></strong><button id="cal-next" aria-label="Next week">›</button></div>
+                        <div class="cal-week" id="cal-week" aria-live="polite"></div>
                     </div>
                 </div>
 
@@ -352,50 +363,44 @@
         // CALENDAR
         const CAL_TYPES = [['Glutes', '#FFB38A', /glutes/i], ['CEI', '#D9A7FF', /\bCEI\b|cum eat/i], ['Tollbooth', '#FF8CC0', /\btoll/i]];
         const calData = new Map(), calNow = new Date();
-        let calY = calNow.getFullYear(), calM = calNow.getMonth(), calSel = null;
+        let calWeek = 0;   // 0 = this week, -1 = last week
         const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        const calToday = calKey(calY, calM, calNow.getDate());
+        const calToday = calKey(calNow.getFullYear(), calNow.getMonth(), calNow.getDate());
         const calColor = t => (CAL_TYPES.find(c => c[2].test(t)) || [])[1];
         function calDate(v) {   // accepts 2026-12-23 or 12/23/2026
             let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return calKey(+m[1], m[2] - 1, +m[3]);
             m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if (m) return calKey(+m[3] + (m[3].length < 3 ? 2000 : 0), m[1] - 1, +m[2]);
             return null;
         }
-        function calShowList(state) {
-            const list = document.getElementById('cal-list'); list.textContent = '';
-            if (state) { list.textContent = state; return; }
-            const prefix = calKey(calY, calM, 1).slice(0, 7);
-            const days = calSel ? [calSel] : [...calData.keys()].filter(k => k.startsWith(prefix)).sort().reverse();
-            if (!days.some(k => calData.has(k))) { list.textContent = calSel ? 'Nothing on this day.' : 'Nothing this month.'; return; }
-            days.forEach(k => {
-                const row = document.createElement('div'), b = document.createElement('b');
-                b.textContent = (calM + 1) + '/' + (+k.slice(8)) + ' '; row.append(b);
-                calData.get(k).forEach(t => { const e = document.createElement('span'); e.textContent = t; const c = calColor(t); if (c) e.style.background = c; else e.style.paddingLeft = 0; row.append(e); });
-                list.append(row);
-            });
+        function renderKpis() {   // future entries don't count
+            const past = [...calData.keys()].filter(k => k <= calToday).sort();
+            const count = (k, type) => calData.get(k).filter(t => type[2].test(t)).length;
+            document.getElementById('kpi-toll').textContent = past.filter(k => k.startsWith(calToday.slice(0, 7))).reduce((n, k) => n + count(k, CAL_TYPES[2]), 0);
+            const last = past.filter(k => count(k, CAL_TYPES[1])).pop();
+            const days = last ? Math.round((Date.parse(calToday) - Date.parse(last)) / 864e5) : null;
+            document.getElementById('kpi-cei').textContent = days === null ? '–' : days;
+            document.getElementById('ph-toll').textContent = document.getElementById('kpi-toll').textContent;
+            document.getElementById('ph-cei').textContent = document.getElementById('kpi-cei').textContent;
+            document.getElementById('ph-cei-label').textContent = document.getElementById('kpi-cei-label').textContent = (days === 1 ? 'day' : 'days') + ' since release (CEI)';
         }
-        function renderCal(state) {
-            document.getElementById('cal-title').textContent = new Date(calY, calM, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
-            const g = document.getElementById('cal-grid'); g.textContent = '';
-            ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { const e = document.createElement('div'); e.className = 'cal-dow'; e.textContent = d; g.append(e); });
-            const first = new Date(calY, calM, 1).getDay(), n = new Date(calY, calM + 1, 0).getDate();
-            for (let d = 1; d <= n; d++) {
-                const k = calKey(calY, calM, d), items = calData.get(k) || [], b = document.createElement('button');
-                b.type = 'button'; b.textContent = d; b.title = items.join(', ');
-                b.setAttribute('aria-label', k + (items.length ? ': ' + items.join(', ') : ''));
-                b.className = 'cal-day' + (items.length ? ' has' : '') + (k === calToday ? ' today' : '') + (k === calSel ? ' sel' : '');
-                if (d === 1) b.style.gridColumnStart = first + 1;
-                const cs = [...new Set(items.map(calColor).filter(Boolean))];
-                if (cs.length) b.style.background = cs.length === 1 ? cs[0] : 'linear-gradient(135deg,' + cs.map((c, i) => c + ' ' + 100 * i / cs.length + '% ' + 100 * (i + 1) / cs.length + '%').join(',') + ')';
-                b.onclick = () => { calSel = calSel === k ? null : k; renderCal(); };
-                g.append(b);
+        function renderCal(message) {
+            const start = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() - calNow.getDay() + calWeek * 7);
+            const day = i => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+            const short = d => d.toLocaleString('en-US', { month: 'short', day: 'numeric' });
+            document.getElementById('cal-title').textContent = calWeek === 0 ? 'This week' : short(start) + ' – ' + short(day(6)) + (start.getFullYear() !== calNow.getFullYear() ? ', ' + start.getFullYear() : '');
+            const box = document.getElementById('cal-week'); box.textContent = '';
+            if (message) { box.textContent = message; return; }
+            for (let i = 0; i < 7; i++) {
+                const d = day(i), k = calKey(d.getFullYear(), d.getMonth(), d.getDate());
+                const row = document.createElement('div'), b = document.createElement('b'), list = document.createElement('div');
+                row.className = 'cal-day' + (k === calToday ? ' today' : '');
+                b.textContent = d.toLocaleString('en-US', { weekday: 'short' }) + ' ' + d.getDate();
+                (calData.get(k) || []).forEach(t => { const e = document.createElement('span'), c = calColor(t); e.textContent = t; if (c) e.style.background = c; else e.className = 'plain'; list.append(e); });
+                row.append(b, list); box.append(row);
             }
-            calShowList(state);
         }
-        function calMove(by) { const d = new Date(calY, calM + by, 1); calY = d.getFullYear(); calM = d.getMonth(); calSel = null; renderCal(); }
-        document.getElementById('cal-prev').onclick = () => calMove(-1);
-        document.getElementById('cal-next').onclick = () => calMove(1);
-        CAL_TYPES.forEach(c => { const e = document.createElement('span'), i = document.createElement('i'); i.style.background = c[1]; e.append(i, c[0]); document.getElementById('cal-key').append(e); });
+        document.getElementById('cal-prev').onclick = () => { calWeek--; renderCal(); };
+        document.getElementById('cal-next').onclick = () => { calWeek++; renderCal(); };
         async function loadCalendar() {
             renderCal('Loading...');
             try {
@@ -408,7 +413,7 @@
                     if (!calData.has(k)) calData.set(k, []);
                     calData.get(k).push(p[1]);
                 });
-                renderCal();
+                renderKpis(); renderCal();
             } catch (e) { console.log('Calendar error:', e); renderCal("Couldn't load the calendar. Refresh to try again."); }
         }
         window.addEventListener('load', loadCalendar);
@@ -457,14 +462,17 @@
                         if (label.includes('followers')) {
                             const el = document.getElementById('stat-followers-display');
                             if (el) el.textContent = value;
+                            document.getElementById('ph-followers').textContent = value;
                         }
                         if (label.includes('ranking')) {
                             const el = document.getElementById('stat-ranking-display');
                             if (el) el.textContent = getOrdinalSuffix(parseInt(value.replace(/[^0-9]/g, '')));
+                            document.getElementById('ph-ranking').textContent = el.textContent;
                         }
                         if (label.includes('chastity')) {
                             const el = document.getElementById('stat-chastity');
                             if (el) el.textContent = value + ' days';
+                            document.getElementById('ph-chastity').textContent = value;
                         }
                     }
                 });
@@ -644,6 +652,7 @@
                 const now = new Date(); cur = H.get(now.getFullYear() * 12 + now.getMonth());
             }
             document.getElementById('roses-best').textContent = H && H.size ? hrs(active ? total / active : 0) : '–';
+            if (H && H.size) document.getElementById('ph-hours').textContent = hrs(cur ? cur.hours : 0);
             document.getElementById('roses-month').textContent = money(R.thisMonth) + (H && H.size ? ' · ' + hrs(cur ? cur.hours : 0) : '');
         }
 

@@ -13,7 +13,7 @@
   function current() { return get(LAYOUT_KEY) || (realPhone ? 'phone' : 'computer'); }
 
   var SECTIONS = [
-    ['roses', '📊 Whore Stats'],
+    ['roses', '📊 Stats & KPIs'],
     ['blackmail', '🖼️ Blackmail'],
     ['library', '📚 Library'],
     ['calendar', '📅 Calendar']
@@ -47,21 +47,26 @@
 
     /* roses: stats on top, chart fills the rest */
     'html.phone .roses-panel{display:flex!important;flex-direction:column!important}',
-    'html.phone .roses-stats{grid-template-columns:repeat(2,1fr)!important}',
+    'html.phone .roses-stats{grid-template-columns:repeat(3,1fr)!important}',
+    'html.phone .roses-stats .stat-value{font-size:1rem!important}',
+    'html.phone .phone-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:.6rem}',
+    'html.phone .phone-stats div{background:#ffe4f1;color:#7a2350;border-radius:12px;padding:.45rem .2rem;text-align:center}',
+    'html.phone .phone-stats strong{display:block;font-size:1.6rem;line-height:1.1}',
+    'html.phone .phone-stats span{display:block;font-size:.75rem;font-weight:700;line-height:1.2}',
     'html.phone .roses-chart-wrap{flex:1 1 auto!important;min-height:0!important}',
 
-    /* spend budget bar: moved to the top of the stats tab on phones and made the biggest thing there */
-    'html.phone .roses-panel > .roses-budget{flex:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:.45rem!important;margin:0 0 .7rem!important;padding:.7rem .8rem .8rem!important;background:#fff0f7!important;border:3px solid #FF1493!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(255,20,147,.3)!important}',
-    'html.phone .roses-panel > .roses-budget .roses-budget-label{font-size:2rem!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;color:#FF1493!important}',
-    'html.phone .roses-panel > .roses-budget .roses-budget-track{flex:none!important;display:block!important;height:52px!important;border-radius:26px!important;border:3px solid #FF69B4!important;background:#fff!important;overflow:hidden!important;box-sizing:border-box!important}',
-    'html.phone .roses-panel > .roses-budget #personal-bar{border-radius:23px!important;color:#fff!important;font:700 1.3rem/46px Quicksand,sans-serif!important;text-align:center!important;white-space:nowrap!important}',
+    /* spend budget bar: moved to the top of the stats tab on phones and kept compact */
+    'html.phone .roses-panel > .roses-budget{flex:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:.45rem!important;margin:0 0 .5rem!important;padding:.4rem .6rem .5rem!important;background:#fff0f7!important;border:3px solid #FF1493!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(255,20,147,.3)!important}',
+    'html.phone .roses-panel > .roses-budget .roses-budget-label{font-size:1.4rem!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;color:#FF1493!important}',
+    'html.phone .roses-panel > .roses-budget .roses-budget-track{flex:none!important;display:block!important;height:32px!important;border-radius:16px!important;border:3px solid #FF69B4!important;background:#fff!important;overflow:hidden!important;box-sizing:border-box!important}',
+    'html.phone .roses-panel > .roses-budget #personal-bar{border-radius:13px!important;color:#fff!important;font:700 1rem/26px Quicksand,sans-serif!important;text-align:center!important;white-space:nowrap!important}',
 
-    /* calendar: big days, longer list */
+    /* calendar: bigger KPIs and text */
     'html.phone [data-section="calendar"]{padding:.6rem!important}',
-    'html.phone .cal-grid{max-height:none!important}',
-    'html.phone .cal-day{font-size:1rem!important}',
-    'html.phone .cal-dow,html.phone .cal-key{font-size:.85rem!important}',
-    'html.phone .cal-list{height:32vh!important;font-size:1rem!important}'
+    'html.phone .cal{gap:8px!important}',
+    'html.phone .cal-kpi strong{font-size:2.4rem!important}',
+    'html.phone .cal-kpi span{font-size:.9rem!important}',
+    'html.phone .cal-day{font-size:1.05rem!important;padding:0 .6rem!important}'
   ].join('\n');
 
   var style = document.createElement('style');
