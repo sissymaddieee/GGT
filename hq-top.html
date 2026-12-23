@@ -264,8 +264,8 @@
                         <div><strong id="ph-followers">–</strong><span>💋 followers</span></div>
                         <div><strong id="ph-ranking">–</strong><span>🏆 rank</span></div>
                         <div><strong id="ph-hours">–</strong><span>🎥 hours this month</span></div>
-                        <div style="background: #FF8CC0;"><strong id="ph-toll">–</strong><span>Oasis this month</span></div>
-                        <div style="background: #D9A7FF;"><strong id="ph-cei">–</strong><span id="ph-cei-label">days since cum</span></div>
+                        <div style="background: #FF8CC0;"><strong id="ph-toll">–</strong><span>Oasis trips this month</span></div>
+                        <div style="background: #D9A7FF;"><strong id="ph-cei">–</strong><span id="ph-cei-label">Days since release</span></div>
                         <div><strong id="ph-chastity">–</strong><span>🔒 chastity PR, days</span></div>
                     </div>
                     <div class="roses-head">
@@ -289,8 +289,8 @@
                 <div class="section" data-section="calendar" style="padding: 0.4rem;">
                     <div class="cal">
                         <div class="cal-kpis">
-                            <div class="cal-kpi" style="background: #FF8CC0;"><strong id="kpi-toll">–</strong><span>Oasis this month</span></div>
-                            <div class="cal-kpi" style="background: #D9A7FF;"><strong id="kpi-cei">–</strong><span id="kpi-cei-label">days since cum</span></div>
+                            <div class="cal-kpi" style="background: #FF8CC0;"><strong id="kpi-toll">–</strong><span>Oasis trips this month</span></div>
+                            <div class="cal-kpi" style="background: #D9A7FF;"><strong id="kpi-cei">–</strong><span id="kpi-cei-label">Days since release</span></div>
                         </div>
                         <div class="cal-head"><button id="cal-prev" aria-label="Previous week">‹</button><strong id="cal-title"></strong><button id="cal-next" aria-label="Next week">›</button></div>
                         <div class="cal-week" id="cal-week" aria-live="polite"></div>
@@ -383,7 +383,7 @@
             document.getElementById('kpi-cei').textContent = days === null ? '–' : days;
             document.getElementById('ph-toll').textContent = document.getElementById('kpi-toll').textContent;
             document.getElementById('ph-cei').textContent = document.getElementById('kpi-cei').textContent;
-            document.getElementById('ph-cei-label').textContent = document.getElementById('kpi-cei-label').textContent = (days === 1 ? 'day' : 'days') + ' since cum';
+            document.getElementById('ph-cei-label').textContent = document.getElementById('kpi-cei-label').textContent = (days === 1 ? 'Day' : 'Days') + ' since release';
         }
         function renderCal(message) {
             const start = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() - calNow.getDay() + calWeek * 7);
