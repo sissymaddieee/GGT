@@ -135,7 +135,7 @@
         .compact-row .stat-card { padding: 0.2rem 0.4rem; margin-bottom: 0.2rem; }
         .compact-row .stat-label { font-size: 0.6rem; }
         .compact-row .stat-value { font-size: 0.85rem; }
-        /* calendar: Glutes, CEI and Tollbooth are colored, everything else stays plain */
+        /* calendar */
         .cal { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; color: #7a2350; }
         .cal-head { display: flex; align-items: center; justify-content: space-between; }
         .cal-head strong { font-size: 0.95rem; color: var(--hot-pink); }
@@ -264,8 +264,8 @@
                         <div><strong id="ph-followers">–</strong><span>💋 followers</span></div>
                         <div><strong id="ph-ranking">–</strong><span>🏆 rank</span></div>
                         <div><strong id="ph-hours">–</strong><span>🎥 hours this month</span></div>
-                        <div style="background: #FF8CC0;"><strong id="ph-toll">–</strong><span>tollbooths this month</span></div>
-                        <div style="background: #D9A7FF;"><strong id="ph-cei">–</strong><span id="ph-cei-label">days since release (CEI)</span></div>
+                        <div style="background: #FF8CC0;"><strong id="ph-toll">–</strong><span>Oasis this month</span></div>
+                        <div style="background: #D9A7FF;"><strong id="ph-cei">–</strong><span id="ph-cei-label">days since cum</span></div>
                         <div><strong id="ph-chastity">–</strong><span>🔒 chastity PR, days</span></div>
                     </div>
                     <div class="roses-head">
@@ -289,8 +289,8 @@
                 <div class="section" data-section="calendar" style="padding: 0.4rem;">
                     <div class="cal">
                         <div class="cal-kpis">
-                            <div class="cal-kpi" style="background: #FF8CC0;"><strong id="kpi-toll">–</strong><span>tollbooths this month</span></div>
-                            <div class="cal-kpi" style="background: #D9A7FF;"><strong id="kpi-cei">–</strong><span id="kpi-cei-label">days since release (CEI)</span></div>
+                            <div class="cal-kpi" style="background: #FF8CC0;"><strong id="kpi-toll">–</strong><span>Oasis this month</span></div>
+                            <div class="cal-kpi" style="background: #D9A7FF;"><strong id="kpi-cei">–</strong><span id="kpi-cei-label">days since cum</span></div>
                         </div>
                         <div class="cal-head"><button id="cal-prev" aria-label="Previous week">‹</button><strong id="cal-title"></strong><button id="cal-next" aria-label="Next week">›</button></div>
                         <div class="cal-week" id="cal-week" aria-live="polite"></div>
@@ -360,8 +360,10 @@
                 setTimeout(() => fitPanel(f), 2000);
             });
         });
-        // CALENDAR
-        const CAL_TYPES = [['Glutes', '#FFB38A', /glutes/i], ['CEI', '#D9A7FF', /\bCEI\b|cum eat/i], ['Tollbooth', '#FF8CC0', /\btoll/i]];
+        // CALENDAR: Oasis and Cum are colored, everything else stays plain
+        const CAL_TYPES = [['Oasis', '#FF8CC0', /\btoll|^\W*oasis\b/i], ['Cum', '#D9A7FF', /\bCEI\b|\bcum\b/i]];
+        const CAL_HIDE = /glutes/i;   // stays in the sheet, not shown here
+        const calName = t => t.replace(/tollbooth|\btoll\b/i, 'Oasis').replace(/\bCEI\b/, 'Cum');
         const calData = new Map(), calNow = new Date();
         let calWeek = 0;   // 0 = this week, -1 = last week
         const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
@@ -375,13 +377,13 @@
         function renderKpis() {   // future entries don't count
             const past = [...calData.keys()].filter(k => k <= calToday).sort();
             const count = (k, type) => calData.get(k).filter(t => type[2].test(t)).length;
-            document.getElementById('kpi-toll').textContent = past.filter(k => k.startsWith(calToday.slice(0, 7))).reduce((n, k) => n + count(k, CAL_TYPES[2]), 0);
+            document.getElementById('kpi-toll').textContent = past.filter(k => k.startsWith(calToday.slice(0, 7))).reduce((n, k) => n + count(k, CAL_TYPES[0]), 0);
             const last = past.filter(k => count(k, CAL_TYPES[1])).pop();
             const days = last ? Math.round((Date.parse(calToday) - Date.parse(last)) / 864e5) : null;
             document.getElementById('kpi-cei').textContent = days === null ? '–' : days;
             document.getElementById('ph-toll').textContent = document.getElementById('kpi-toll').textContent;
             document.getElementById('ph-cei').textContent = document.getElementById('kpi-cei').textContent;
-            document.getElementById('ph-cei-label').textContent = document.getElementById('kpi-cei-label').textContent = (days === 1 ? 'day' : 'days') + ' since release (CEI)';
+            document.getElementById('ph-cei-label').textContent = document.getElementById('kpi-cei-label').textContent = (days === 1 ? 'day' : 'days') + ' since cum';
         }
         function renderCal(message) {
             const start = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() - calNow.getDay() + calWeek * 7);
@@ -395,7 +397,7 @@
                 const row = document.createElement('div'), b = document.createElement('b'), list = document.createElement('div');
                 row.className = 'cal-day' + (k === calToday ? ' today' : '');
                 b.textContent = d.toLocaleString('en-US', { weekday: 'short' }) + ' ' + d.getDate();
-                (calData.get(k) || []).forEach(t => { const e = document.createElement('span'), c = calColor(t); e.textContent = t; if (c) e.style.background = c; else e.className = 'plain'; list.append(e); });
+                (calData.get(k) || []).forEach(t => { const e = document.createElement('span'), c = calColor(t); e.textContent = calName(t); if (c) e.style.background = c; else e.className = 'plain'; list.append(e); });
                 row.append(b, list); box.append(row);
             }
         }
@@ -409,7 +411,7 @@
                 if (!r.ok || csv.trim().startsWith('<')) throw new Error('Calendar tab is not published');
                 csv.split(/\r?\n/).slice(1).forEach(line => {
                     const p = parseCSVLine(line), k = calDate(p[0] || '');
-                    if (!k || !p[1]) return;
+                    if (!k || !p[1] || CAL_HIDE.test(p[1])) return;
                     if (!calData.has(k)) calData.set(k, []);
                     calData.get(k).push(p[1]);
                 });
