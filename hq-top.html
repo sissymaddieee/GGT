@@ -679,13 +679,10 @@
             document.getElementById('roses-best').textContent = (diff > 0 ? '+' : '') + (Math.round(diff * 10) / 10) + ' lb';
         }
 
-        // STATS VIEWS: 🌹 roses ('both'), ⚖️ weight. The last one picked is remembered.
+        // STATS VIEWS: 🌹 earnings ('both') and ⚖️ weight. Always opens on earnings.
         let statsView = 'both';
-        try { statsView = localStorage.getItem('rosesView') || 'both'; } catch (e) {}
-        if (statsView !== 'weight') statsView = 'both';
         function pickStats(view) {
             statsView = view;
-            try { localStorage.setItem('rosesView', view); } catch (e) {}
             renderRoses();
         }
 
