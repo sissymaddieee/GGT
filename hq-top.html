@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="mobile.js?v=18" defer></script>
+    <script src="mobile.js?v=19" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Good Girl Training HQ 💕</title>
@@ -193,14 +193,15 @@
         .roses-head > .roses-stats { flex: 1; margin-bottom: 0; }
         .roses-head > .roses-toggle { margin-left: auto; }
         .roses-toggle { flex-direction: column; }
-        /* Calendar width: change 24% to taste. Row heights: change 44fr / 56fr to taste */
+        /* Top row widths: stats half, calendar and blackmail a quarter each (2fr 1fr 1fr). Row heights: change 44fr / 56fr to taste */
         .dash-grid {
-            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 24%);
+            display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
             grid-template-rows: minmax(0, 44fr) minmax(0, 56fr); gap: 0.5rem;
             flex: 1; min-height: 0; margin-bottom: 0.2rem;
         }
         .dash-grid > [data-section="library"] { grid-column: 1 / -1; grid-row: 2; }
-        .dash-grid > [data-section="calendar"] { grid-column: 3; grid-row: 1; }
+        .dash-grid > [data-section="calendar"] { grid-column: 2; grid-row: 1; }
+        .dash-grid > .blackmail-col { grid-column: 3; grid-row: 1; }
         .dash-grid > .panel { min-height: 0; display: flex; }
         .dash-grid iframe { flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; }
         .compact-row > [data-section="calendar"] { height: 100%; box-sizing: border-box; overflow: hidden; margin: 0; display: flex; flex-direction: column; }
@@ -256,7 +257,7 @@
             </span>
         </div>
 
-        <!-- STATS | BLACKMAIL | CALENDAR on top, LIBRARY across the whole bottom -->
+        <!-- STATS | CALENDAR | BLACKMAIL on top, LIBRARY across the whole bottom -->
         <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
@@ -281,7 +282,7 @@
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas><canvas id="weightChart" style="visibility:hidden"></canvas></div>
                 </div>
             </div>
-            <div class="col-stack">
+            <div class="col-stack blackmail-col">
                 <div class="panel blackmail" data-section="blackmail"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html#blackmail"></iframe></div>
             </div>
             <div class="panel" data-section="library"><iframe scrolling="no" src="https://sissymaddieee.github.io/GGT/hq-bottom.html?v=19#library"></iframe></div>

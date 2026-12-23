@@ -14,9 +14,9 @@
 
   var SECTIONS = [
     ['roses', '📊 Stats & KPIs'],
+    ['calendar', '📅 Calendar'],
     ['blackmail', '🖼️ Blackmail'],
-    ['library', '📚 Library'],
-    ['calendar', '📅 Calendar']
+    ['library', '📚 Library']
   ];
   var DEFAULT_SECTION = 'roses';  // phone always opens on the stats/budget tab
   function validSection(n) { return SECTIONS.some(function (x) { return x[0] === n; }); }
