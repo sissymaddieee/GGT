@@ -827,6 +827,12 @@
         }
         function hideDescTip() { if (descTip) descTip.classList.remove('show'); }
 
+        // Accepts 2026-12-23 or 12/23/2026. No date = 0, which sorts last
+        function parseReleased(v) {
+            const t = Date.parse((v || '').trim());
+            return isNaN(t) ? 0 : t;
+        }
+
         async function loadLibrary() {
             try {
                 const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_U4ZElEgkBkgv6jP20hJICA3lCqlWli4EezWccqE7F3JksP5F0qg9_OClPU6MaW1fawjHX5Gr7ZXs/pub?gid=192779347&single=true&output=csv';
@@ -848,6 +854,7 @@
                         const notes = (parts[4] || '').trim();
                         const image = (parts[5] || '').trim();
                         const description = (parts[6] || '').trim();
+                        const released = parseReleased(parts[7]);   // "Released" column
 
                         if (title && link) {
                             const tags = [];
@@ -860,7 +867,7 @@
                                 categories.add(tag2);
                             }
                             
-                            clips.push({ title, link, tags, notes, image, description, row: idx });
+                            clips.push({ title, link, tags, notes, image, description, released, row: idx });
                             if (!clipStats[title]) {
                                 clipStats[title] = { clicks: 0, favorite: false, incomplete: false };
                             }
@@ -1000,7 +1007,7 @@
                 return matchesText && matchesTags && matchesTagFilter(clip);
             });
 
-            filtered.sort((a, b) => b.row - a.row);   // newest first: lowest spreadsheet row on top
+            filtered.sort((a, b) => b.released - a.released || b.row - a.row);   // newest release first, clips without a date last
 
             document.getElementById('doneCount').textContent = clips.length;
 
