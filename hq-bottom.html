@@ -504,6 +504,11 @@
         .cf-label { transition: opacity 0.3s; }
         #bmFlow .cf-item .cf-label.cf-hover { opacity: 0; }
         #bmFlow .cf-item.center:hover .cf-label.cf-hover { opacity: 1; }
+        #bmFlow .cf-label { display: none; }   /* the title sits above the carousel instead */
+        .bm-title {
+            text-align: center; font-size: clamp(1rem, 5.5vw, 1.45rem); font-weight: 700; line-height: 1.25; color: #c2185b;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.3rem;
+        }
         #bmSlider, #bmInfo, #cfSlider { display: none !important; }
         .cf-arrow {
             position: absolute; top: 100px; z-index: 500;
@@ -1339,6 +1344,7 @@
             }
 
             list.innerHTML = `
+                <div class="bm-title" id="bmTitle" aria-live="polite"></div>
                 <div class="coverflow" id="bmFlow" tabindex="0">
                     <button class="cf-arrow left" id="bmPrev" aria-label="Previous">‹</button>
                     <button class="cf-arrow right" id="bmNext" aria-label="Next">›</button>
@@ -1405,7 +1411,7 @@
             if (!flow || !info) return;
             const cur = parseFloat(getComputedStyle(document.body).getPropertyValue('--bm-size')) || 190;
             const spare = window.innerHeight - flow.getBoundingClientRect().bottom - 16;
-            const size = Math.round(Math.max(190, Math.min(cur + spare, flow.clientWidth * 0.7)));
+            const size = Math.round(Math.max(110, Math.min(cur + spare, flow.clientWidth * 0.7)));
             document.body.style.setProperty('--bm-size', size + 'px');
             bmScale = size / 190;
             positionFlowItems(document.querySelectorAll('#bmFlow .cf-item'), bmIndex, bmScale);
@@ -1420,6 +1426,8 @@
         }
 
         function layoutBlackmail() {
+            const bmT = document.getElementById('bmTitle');
+            if (bmT && bmShown[bmIndex]) bmT.textContent = bmShown[bmIndex].title;
             positionFlowItems(document.querySelectorAll('#bmFlow .cf-item'), bmIndex, bmScale);
             document.getElementById('bmSlider').value = bmIndex;
 
