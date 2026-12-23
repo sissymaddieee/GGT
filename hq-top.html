@@ -363,7 +363,9 @@
         // CALENDAR: Oasis and Cum are colored, everything else stays plain
         const CAL_TYPES = [['Oasis', '#FF8CC0', /\btoll|^\W*oasis\b/i], ['Cum', '#D9A7FF', /\bCEI\b|\bcum\b/i]];
         const CAL_HIDE = /glutes/i;   // stays in the sheet, not shown here
-        const calName = t => t.replace(/tollbooth|\btoll\b/i, 'Oasis').replace(/\bCEI\b/, 'Cum');
+        const calName = t => CAL_TYPES[0][2].test(t)   // Oasis trips are listed as "💰 Tollbooth"
+            ? '💰 ' + t.replace(/💰/gu, '').replace(/\btoll\b|\boasis\b/i, 'Tollbooth').trim()
+            : t.replace(/\bCEI\b/, 'Cum');
         const calData = new Map(), calNow = new Date();
         let calWeek = 0;   // 0 = this week, -1 = last week
         const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
