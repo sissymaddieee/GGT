@@ -232,15 +232,17 @@
         .earn-bucket strong { display: block; font-size: 1.3rem; line-height: 1.15; }
         .earn-bucket span { display: block; font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
-        /* the stat boxes take most of the panel, the graph the rest (phones keep their own layout) */
-        html:not(.phone) .roses-panel > .roses-budget { flex: none; margin: 0 0 0.35rem; line-height: 1.2; }
-        html:not(.phone) .roses-budget-label { font-size: 1rem; font-weight: 700; color: #c2185b; }
-        html:not(.phone) .roses-budget-track { height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
-        html:not(.phone) .roses-head { flex: 3 1 0; min-height: 4.4rem; align-items: stretch; }
-        html:not(.phone) .roses-chart-wrap { flex: 2 1 0; min-height: 60px; }
-        html:not(.phone) .earn-stats { container-type: size; }
-        html:not(.phone) .earn-bucket { display: flex; flex-direction: column; justify-content: center; }
-        html:not(.phone) .earn-bucket strong { font-size: clamp(0.95rem, min(30cqh, 6cqw), 2.4rem); }
+        /* thick budget bar, slim stat boxes, graph in the rest (phones keep their own layout) */
+        html:not(.phone) .roses-panel > .roses-budget { flex: 2 1 0; min-height: 40px; max-height: 64px; align-items: stretch; margin: 0 0 0.4rem; line-height: 1.2; }
+        html:not(.phone) .roses-budget-label { align-self: center; font-size: 1.1rem; font-weight: 700; color: #c2185b; }
+        html:not(.phone) .roses-budget-track { height: auto; border-radius: 14px; background: #fff; border: 2px solid #ffb6d9; box-sizing: border-box; }
+        html:not(.phone) .compact-row #personal-bar { font-size: 1rem; }
+        html:not(.phone) .roses-head { flex: none; }
+        html:not(.phone) .roses-chart-wrap { flex: 3 1 0; min-height: 60px; }
+        html:not(.phone) .earn-bucket { padding: 0.1rem 0.4rem 0.15rem; }
+        html:not(.phone) .earn-bucket h4 { margin: 0; font-size: 0.75rem; line-height: 1.1; }
+        html:not(.phone) .earn-bucket strong { font-size: 1.1rem; line-height: 1.05; }
+        html:not(.phone) .earn-bucket span { font-size: 0.65rem; line-height: 1.1; }
         .roses-budget { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
         .roses-budget-label { font-size: 0.9rem; font-weight: 600; color: var(--hot-pink); white-space: nowrap; }
         .roses-budget-track { flex: 1; height: 24px; background: #f0f0f0; border-radius: 12px; overflow: hidden; }
