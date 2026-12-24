@@ -283,8 +283,8 @@
                     </div>
                     <div class="roses-head">
                     <div class="earn-stats" id="earn-stats">
-                        <div class="earn-bucket"><h4>💰 Earnings</h4><div><div><strong id="earn-month">–</strong><span>This month</span></div><div><strong id="earn-avg">–</strong><span>Average</span></div></div></div>
-                        <div class="earn-bucket hours"><h4>🎥 Hours</h4><div><div><strong id="hrs-month">–</strong><span>This month</span></div><div><strong id="hrs-avg">–</strong><span>Average</span></div></div></div>
+                        <div class="earn-bucket"><h4>💰 Earnings</h4><div><div><strong id="earn-month">–</strong><span class="month-name">This month</span></div><div><strong id="earn-avg">–</strong><span>Average</span></div></div></div>
+                        <div class="earn-bucket hours"><h4>🎥 Hours</h4><div><div><strong id="hrs-month">–</strong><span class="month-name">This month</span></div><div><strong id="hrs-avg">–</strong><span>Average</span></div></div></div>
                     </div>
                     </div>
                     <div class="roses-chart-wrap"><canvas id="rosesChart"></canvas></div>
@@ -649,6 +649,7 @@
         function setRosesStats() {
             const R = ROSES_DATA, H = HOURS_DATA, set = (id, v) => { document.getElementById(id).textContent = v; };
             document.getElementById('earn-stats').style.display = '';
+            document.querySelectorAll('.month-name').forEach(e => { e.textContent = new Date().toLocaleString('en-US', { month: 'long' }); });
             set('earn-month', money(R.thisMonth));
             set('earn-avg', money(R.avg));
             if (!H || !H.size) return;
