@@ -236,7 +236,7 @@
         html:not(.phone) .roses-panel > .roses-budget { flex: 0 0 auto; height: calc(2.386rem + 6px); /* = .cal-kpi height */ align-items: stretch; margin: 0 0 0.4rem; line-height: 1.2; }
         html:not(.phone) .roses-budget-label { align-self: center; font-size: 1.1rem; font-weight: 700; color: #c2185b; }
         html:not(.phone) .roses-budget-track { height: auto; border-radius: 14px; background: #fff; border: 2px solid #ffb6d9; box-sizing: border-box; }
-        html:not(.phone) .compact-row #personal-bar { font-size: 1rem; }
+        html:not(.phone) .compact-row #personal-bar { font-size: 0.85rem; line-height: 1.15; white-space: normal; text-align: center; text-wrap: balance; }
         html:not(.phone) .roses-head { flex: none; }
         html:not(.phone) .roses-chart-wrap { flex: 3 1 0; min-height: 60px; }
         html:not(.phone) .earn-bucket { padding: 0.1rem 0.4rem 0.15rem; }
@@ -537,7 +537,7 @@
                     barEl.style.width = percentUsed + '%';
                     if (isOver) {
                         barEl.style.background = 'linear-gradient(90deg, #ff0000, #dd0000)';
-                        barEl.textContent = money(monthlySpend - budgetLimit) + ' over';
+                        barEl.textContent = money(monthlySpend - budgetLimit) + ' in debt to\u00a0Goddess';
                     }
                 }
 
