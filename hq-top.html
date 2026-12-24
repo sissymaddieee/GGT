@@ -232,8 +232,8 @@
         .earn-bucket strong { display: block; font-size: 1.3rem; line-height: 1.15; }
         .earn-bucket span { display: block; font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
-        /* thick budget bar, slim stat boxes, graph in the rest (phones keep their own layout) */
-        html:not(.phone) .roses-panel > .roses-budget { flex: 1.5 1 0; min-height: 34px; max-height: 50px; align-items: stretch; margin: 0 0 0.4rem; line-height: 1.2; }
+        /* budget bar as tall as the calendar KPIs, slim stat boxes, graph in the rest (phones keep their own layout) */
+        html:not(.phone) .roses-panel > .roses-budget { flex: 0 0 auto; height: calc(2.386rem + 6px); /* = .cal-kpi height */ align-items: stretch; margin: 0 0 0.4rem; line-height: 1.2; }
         html:not(.phone) .roses-budget-label { align-self: center; font-size: 1.1rem; font-weight: 700; color: #c2185b; }
         html:not(.phone) .roses-budget-track { height: auto; border-radius: 14px; background: #fff; border: 2px solid #ffb6d9; box-sizing: border-box; }
         html:not(.phone) .compact-row #personal-bar { font-size: 1rem; }
