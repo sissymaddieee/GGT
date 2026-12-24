@@ -192,14 +192,14 @@
             border-radius: 999px; border: 1.5px solid #ffb6d9; background: linear-gradient(180deg, #fff, #ffe9f4);
             box-shadow: 0 2px 8px rgba(255, 105, 180, 0.22); white-space: nowrap; line-height: 1;
         }
-        .stat-pill i { font-style: normal; font-size: 0.95rem; width: 1.65rem; height: 1.65rem; display: grid; place-items: center; border-radius: 50%; background: #ffd1e6; }
-        .stat-pill strong { font-size: 1.15rem; font-weight: 700; color: #c2185b; }
-        .stat-pill em { font-style: normal; font-size: 0.78rem; font-weight: 600; color: #a0527a; }
+        .stat-pill i { font-style: normal; font-size: 1.15rem; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: #ffd1e6; }
+        .stat-pill strong { font-size: 1.45rem; font-weight: 700; color: #c2185b; }
+        .stat-pill em { font-style: normal; font-size: 0.92rem; font-weight: 600; color: #a0527a; }
         .stat-pill.lock { border-color: #d9bcff; background: linear-gradient(180deg, #fff, #f3eaff); }
         .stat-pill.lock i { background: #e2ccff; } .stat-pill.lock strong { color: #5e35a8; } .stat-pill.lock em { color: #7a5aa8; }
-        .stats-footnote .roses-budget { padding: 0.22rem 0.5rem 0.22rem 0.85rem; min-height: 1.65rem; box-sizing: content-box; }
-        .stats-footnote .roses-budget-label { font-size: 0.95rem; font-weight: 700; color: #c2185b; }
-        .stats-footnote .roses-budget-track { flex: 0 0 170px; display: block; height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
+        .stats-footnote .roses-budget { padding: 0.22rem 0.5rem 0.22rem 0.85rem; min-height: 2rem; box-sizing: content-box; }
+        .stats-footnote .roses-budget-label { font-size: 1.12rem; font-weight: 700; color: #c2185b; }
+        .stats-footnote .roses-budget-track { flex: 0 0 clamp(70px, calc(14vw - 40px), 170px); display: block; height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
         /* Top row widths: stats, calendar and blackmail a third each. Row heights: top row 33, library 67 (was 44 / 56) */
         .dash-grid {
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
