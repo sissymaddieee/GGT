@@ -520,7 +520,7 @@
         .cf-arrow.left { left: 4px; } .cf-arrow.right { right: 4px; }
         .cf-info { text-align: center; margin-top: 0.5rem; }
         /* blackmail embedded alone: cover size set by fitBlackmail() to fill the panel */
-        body.only-blackmail #bmFlow { height: calc(var(--bm-size, 190px) + 70px); }
+        body.only-blackmail #bmFlow { height: calc(var(--bm-size, 190px) + 36px); -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }   /* 18px above the cover, 18px of reflection below */
         /* #library embed: fill the dashboard box; the clip list scrolls inside instead of being cut off */
         body.only-library #libraryPanel { display: flex; flex-direction: column; min-height: 0; }
         body.only-library #librarySection[style*="block"] { display: flex !important; flex-direction: column; flex: 1; min-height: 0; }
@@ -536,6 +536,7 @@
         body.only-library .lib-main { min-height: 0; }
         body.only-library .todo-list { max-height: none; overflow: visible; }
         body.only-blackmail #bmFlow .cf-item { width: var(--bm-size, 190px); height: var(--bm-size, 190px); margin-left: calc(var(--bm-size, 190px) / -2); }
+        body.only-blackmail #bmFlow .cf-item { -webkit-box-reflect: below 3px linear-gradient(transparent calc(100% - 16px), rgba(255,255,255,0.25)); }
         body.only-blackmail #bmFlow .cf-arrow { top: calc(var(--bm-size, 190px) / 2); }
         .desc-tip {
             position: fixed; z-index: 10000; max-width: 260px; pointer-events: none;
