@@ -185,9 +185,9 @@
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
         }
         .ggt-bow { position: absolute; font-size: 1.7rem; z-index: 61; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(255, 20, 147, 0.45)); }
-        /* top line: one pill per stat, then the spending pill */
+        /* top line: one pill per stat */
         .stats-footnote { margin: 0 2.6rem 0.4rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; opacity: 1; letter-spacing: 0; }
-        .stat-pill, .stats-footnote .roses-budget {
+        .stat-pill {
             display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.22rem 0.85rem 0.22rem 0.3rem;
             border-radius: 999px; border: 1.5px solid #ffb6d9; background: linear-gradient(180deg, #fff, #ffe9f4);
             box-shadow: 0 2px 8px rgba(255, 105, 180, 0.22); white-space: nowrap; line-height: 1;
@@ -197,9 +197,6 @@
         .stat-pill em { font-style: normal; font-size: 0.92rem; font-weight: 600; color: #a0527a; }
         .stat-pill.lock { border-color: #d9bcff; background: linear-gradient(180deg, #fff, #f3eaff); }
         .stat-pill.lock i { background: #e2ccff; } .stat-pill.lock strong { color: #5e35a8; } .stat-pill.lock em { color: #7a5aa8; }
-        .stats-footnote .roses-budget { padding: 0.22rem 0.5rem 0.22rem 0.85rem; min-height: 2rem; box-sizing: content-box; }
-        .stats-footnote .roses-budget-label { font-size: 1.12rem; font-weight: 700; color: #c2185b; }
-        .stats-footnote .roses-budget-track { flex: 0 0 clamp(70px, calc(14vw - 40px), 170px); display: block; height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
         /* Top row widths: stats, calendar and blackmail a third each. Row heights: top row 33, library 67 (was 44 / 56) */
         .dash-grid {
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -236,6 +233,9 @@
         .earn-bucket span { display: block; font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
         .roses-chart-wrap { flex: 1; min-height: 110px; position: relative; }
         /* the stat boxes take most of the panel, the graph the rest (phones keep their own layout) */
+        html:not(.phone) .roses-panel > .roses-budget { flex: none; margin: 0 0 0.35rem; line-height: 1.2; }
+        html:not(.phone) .roses-budget-label { font-size: 1rem; font-weight: 700; color: #c2185b; }
+        html:not(.phone) .roses-budget-track { height: 18px; background: #fff; border: 1.5px solid #ffb6d9; box-sizing: border-box; }
         html:not(.phone) .roses-head { flex: 3 1 0; min-height: 4.4rem; align-items: stretch; }
         html:not(.phone) .roses-chart-wrap { flex: 2 1 0; min-height: 60px; }
         html:not(.phone) .earn-stats { container-type: size; }
@@ -263,16 +263,16 @@
             <span class="stat-pill"><i>💋</i><strong id="stat-followers-display">–</strong><em>followers</em></span>
             <span class="stat-pill"><i>🏆</i><strong id="stat-ranking-display">–</strong><em>rank</em></span>
             <span class="stat-pill lock"><i>🔒</i><strong id="stat-chastity">–</strong><em>days, chastity PR</em></span>
-            <span class="roses-budget">
-                <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1,000</span>
-                <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
-            </span>
         </div>
 
         <!-- STATS | CALENDAR | BLACKMAIL on top, LIBRARY across the whole bottom -->
         <div class="compact-row dash-grid">
             <div class="col-stack">
                 <div class="section roses-panel" data-section="roses">
+                    <span class="roses-budget">
+                        <span class="roses-budget-label">💰 <span id="personal-spend">$0</span> / $1,000</span>
+                        <span class="roses-budget-track"><span id="personal-bar" style="display: block; height: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000); width: 0%; transition: all 0.3s ease;"></span></span>
+                    </span>
                     <div class="phone-stats">
                         <div><strong id="ph-followers">–</strong><span>💋 followers</span></div>
                         <div><strong id="ph-ranking">–</strong><span>🏆 rank</span></div>
